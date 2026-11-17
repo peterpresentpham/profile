@@ -19,7 +19,7 @@
     "test:e2e:report": "playwright show-report test-reports/e2e/html"
   },
   "dependencies": {
-    "next": "16.4.3",
+    "next": "16.4.6",
     "react": "19.2.1",
     "react-dom": "19.2.1"
   },

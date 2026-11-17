@@ -9,7 +9,7 @@ export default function RoomSeo() {
       <h1>Peter Present — I write software and make small worlds</h1>
       <p>
         I am a software developer. I build web apps, backends and blockchain protocols, and I keep
-        making small browser worlds: maps that generate themselves, a game about days that repeat,
+        making small browser worlds: maps that generate themselves
         and a language that does not exist yet. This page is a cosy room that follows your clock:
         the lamp comes on when it gets dark where you are, and the window shows a valley whose
         weather, season, moon phase and visitors change every day.
@@ -17,19 +17,6 @@ export default function RoomSeo() {
 
       <h2>Projects</h2>
       <ul>
-        <li>
-          <a
-            tabIndex={-1}
-            href="https://github.com/peterpresentpham/seen"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Như Hôm Qua
-          </a>{' '}
-          — a short browser game about a young office worker&apos;s probation week. Every day
-          repeats yesterday, unless you do something different. Built with Svelte 5 and TypeScript,
-          in Vietnamese and English.
-        </li>
         <li>
           <a
             tabIndex={-1}

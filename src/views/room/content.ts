@@ -2,7 +2,7 @@
 // Text and hot areas of the drawers. `makeSpots` returns a fresh object per room because the engine stores DOM nodes on it.
 export const ABOUT = (welcome:boolean)=>`
   <div class="eyebrow">${welcome?'Welcome':'About me'}</div><h2 id="ptitle">Hi, I'm Peter.</h2>
-  <p>I write software — web apps, backends, blockchain protocols — and I keep making small worlds: maps that generate themselves, a game about days that repeat, a language that doesn't exist yet.</p>
+  <p>I write software — web apps, backends, blockchain protocols — and I keep making small worlds: maps that generate themselves, a language that doesn't exist yet.</p>
   <p>This room is where I keep them. <b class="w">The window shows today's world</b> and changes a little every day; the room follows your clock, so the lamp comes on when it gets dark where you are.</p>
   ${welcome?'':`<p><a class="btn" href="mailto:phamhongphuc.present@gmail.com">Email</a><a class="btn g" href="https://github.com/peterpresentpham" target="_blank" rel="noopener noreferrer">GitHub</a><a class="btn g" href="https://www.linkedin.com/in/peter-present/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>`}
   ${welcome?'':'<p class="note">Music on the speaker: Bach, Prelude in C (Kimiko Ishizaka, CC0) in the daytime; Satie, Gymnopédie No. 1 (Robin Alciatore via Musopen, public domain) at night.</p>'}
@@ -15,10 +15,9 @@ export const makeSpots = () => ({
     <span class="tag">Next.js</span><span class="tag">Procedural generation</span>
     <a class="btn" href="https://fantasy.peter-present.xyz/" target="_blank" rel="noopener noreferrer">Open the world</a>
     <p class="note">The valley outside is generated too: the weather, season, moon phase and visitors change every day.</p>`},
-  clock:{label:'Wall clock — Như Hôm Qua',x:584,y:84,w:112,h:112,html:`
-    <div class="eyebrow">Game · Như Hôm Qua</div><h2 id="ptitle">Every day repeats yesterday, unless you do something different.</h2>
-    <p>A short browser game about a young office worker's probation week. Each part of the day remembers what you did yesterday: repeat it and it wears down, change it and it freshens, at a cost.</p>
-    <span class="tag">Svelte 5</span><span class="tag">TypeScript</span><span class="tag">Vietnamese + English</span>`},
+  clock:{label:'Wall clock',x:584,y:84,w:112,h:112,html:`
+    <div class="eyebrow">On the wall</div><h2 id="ptitle">“No man ever steps in the same river twice, for it’s not the same river and he’s not the same man.”</h2>
+    <p class="note">— Heraclitus</p>`},
   board:{label:'Caro board — Playground',x:82,y:556,w:262,h:140,html:`
     <div class="eyebrow">Small experiments</div><h2 id="ptitle">Things that run in your browser</h2>
     <div class="row">
