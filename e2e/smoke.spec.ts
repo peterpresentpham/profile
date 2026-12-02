@@ -62,7 +62,7 @@ test('works when localStorage is unavailable', async ({ page }) => {
     });
   });
   await page.route(/googletagmanager/, (r) => r.abort());
-  await page.goto('/');
+  await page.goto('/legacy');
   await expect(page.locator('.hot').first()).toBeAttached();
   expect(errs.filter((e) => !/blocked/.test(e))).toEqual([]);
 });

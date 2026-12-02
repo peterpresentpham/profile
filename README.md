@@ -1,10 +1,21 @@
 # Peter's profile
 
-My personal site: instead of a page you scroll, a small room you can look around. It follows your clock (lamp on when it's dark where you are), the window shows a world that changes every day, and each object opens a little drawer about something I've made.
+My personal site and portfolio.
+
+- `/`: the portfolio: selected work, other work, writing, skills, contact.
+- `/work/[slug]`: a case study per main project.
+- `/legacy`: the previous site, an interactive room (below).
+
+All the portfolio's text lives in `src/content/portfolio.ts`; the pages in `src/views/portfolio/` only lay it out.
+A project with a `caseStudy` gets its own page and a sitemap entry.
+
+## The room (`/legacy`)
+
+Instead of a page you scroll, a small room you can look around. It follows your clock (lamp on when it's dark where you are), the window shows a world that changes every day, and each object opens a little drawer about something I've made.
 
 Live: https://peter-present.xyz/
 
-## What's in the room
+### What's in the room
 
 - **Window**: a generated valley with the day's weather, season, moon phase and visitors (now and then something rarer).
 - **Lights**: a desk lamp and a chandelier, each switchable. With every light off, the stickers on the walls glow in the dark.

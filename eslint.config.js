@@ -9,7 +9,15 @@ import tseslint from 'typescript-eslint';
 
 export default [
   {
-    ignores: ['dist', '.next', 'coverage', 'public/**', 'next-env.d.ts', 'next-sitemap.config.js'],
+    ignores: [
+      'dist',
+      '.next',
+      'coverage',
+      'test-reports',
+      'public/**',
+      'next-env.d.ts',
+      'next-sitemap.config.js',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

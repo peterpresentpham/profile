@@ -11,7 +11,7 @@ test('head carries title, description, canonical and social tags', async ({ page
   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(ORIGIN);
   expect(await meta('meta[property="og:url"]')).toBe(ORIGIN);
   expect(await meta('meta[property="og:title"]')).toMatch(/Peter Present/);
-  expect(await meta('meta[property="og:image"]')).toContain('/og.jpg');
+  expect(await meta('meta[property="og:image"]')).toContain('/og/home');
   expect(await meta('meta[name="twitter:card"]')).toBe('summary_large_image');
 });
 

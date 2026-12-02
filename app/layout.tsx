@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import Script from 'next/script';
 import { ReactNode } from 'react';
 import { siteMetadata } from 'src/configs/siteMetadata';
 import 'src/styles/globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const inter = Inter({ subsets: ['latin', 'vietnamese'], variable: '--font-inter' });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono' });
 type Props = Readonly<{ children: ReactNode }>;
 
-const { title, description, url, siteName, keywords, icons, image, twitterHandle, gtmId } =
-  siteMetadata;
+const { title, description, url, siteName, keywords, icons, twitterHandle, gtmId } = siteMetadata;
+// the home page's; /legacy and /work pages set their own
+const image = siteMetadata.portfolioImage;
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),
@@ -45,7 +47,7 @@ const gtmSnippet = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':ne
 
 export default function RootLayout({ children }: Props) {
   return (
-    <html lang="en" suppressHydrationWarning className={inter.variable}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${mono.variable}`}>
       <body>
         <noscript>
           <iframe

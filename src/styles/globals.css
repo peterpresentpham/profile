@@ -3,9 +3,26 @@
 @theme inline {
   --color-black-50: #0a0118;
   --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+
+  /* portfolio (the home page and /work); the room at /legacy has its own palette in room.css */
+  --color-pf-bg: #0b0c0f;
+  --color-pf-surface: #121419;
+  --color-pf-line: #262a32;
+  --color-pf-text: #e7e9ee;
+  --color-pf-muted: #9aa1ad;
+  --color-pf-accent: #6ee7b7;
+  --color-pf-warn: #f0b36b;
 }
 @layer base {
   body {
     @apply bg-black-50 text-white;
+  }
+  /* portfolio pages: match the body to the page so overscroll does not flash the room's purple */
+  body:has(.pf) {
+    @apply bg-pf-bg text-pf-text;
+  }
+  .pf ::selection {
+    @apply bg-pf-accent/30;
   }
 }

@@ -36,7 +36,7 @@ export async function openRoom(page: Page, o: OpenOptions = {}) {
         /* storage blocked: the page must cope */
       }
     });
-  await page.goto('/', { waitUntil: 'load' });
+  await page.goto('/legacy', { waitUntil: 'load' });
   await expect(page.locator('.hot').first()).toBeAttached();
   return page;
 }

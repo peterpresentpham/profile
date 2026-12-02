@@ -1,7 +1,7 @@
 import { IMAGES } from 'src/configs/images';
 import { siteMetadata } from 'src/configs/siteMetadata';
-import Room from 'src/views/room/Room';
-import RoomSeo from 'src/views/room/RoomSeo';
+import { profile, skills } from 'src/content/portfolio';
+import Home from 'src/views/portfolio/Home';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -17,35 +17,25 @@ const jsonLd = {
     {
       '@type': 'Person',
       '@id': `${siteMetadata.origin}#person`,
-      name: 'Peter Present',
+      name: profile.name,
       alternateName: 'Peter',
       url: siteMetadata.origin,
       image: new URL(IMAGES.apple, siteMetadata.url).toString(),
-      jobTitle: 'Software Developer',
-      knowsAbout: [
-        'Web development',
-        'TypeScript',
-        'React',
-        'Next.js',
-        'Blockchain',
-        'ERC-4337',
-        'Zero-knowledge proofs',
-        'Procedural generation',
-      ],
+      jobTitle: 'Software Engineer',
+      knowsAbout: skills.flatMap((s) => s.items),
       sameAs: Object.values(siteMetadata.links),
     },
   ],
 };
 
-export default function Home() {
+export default function Page() {
   return (
-    <main>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <RoomSeo />
-      <Room />
-    </main>
+      <Home />
+    </>
   );
 }

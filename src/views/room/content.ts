@@ -4,7 +4,7 @@ export const ABOUT = (welcome:boolean)=>`
   <div class="eyebrow">${welcome?'Welcome':'About me'}</div><h2 id="ptitle">Hi, I'm Peter.</h2>
   <p>I write software — web apps, backends, blockchain protocols — and I keep making small worlds: maps that generate themselves, a language that doesn't exist yet.</p>
   <p>This room is where I keep them. <b class="w">The window shows today's world</b> and changes a little every day; the room follows your clock, so the lamp comes on when it gets dark where you are.</p>
-  ${welcome?'':`<p><a class="btn" href="mailto:phamhongphuc.present@gmail.com">Email</a><a class="btn g" href="https://github.com/peterpresentpham" target="_blank" rel="noopener noreferrer">GitHub</a><a class="btn g" href="https://www.linkedin.com/in/peter-present/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>`}
+  ${welcome?'':`<p><a class="btn" href="mailto:phamhongphuc.present@gmail.com">Email</a><a class="btn g" href="https://github.com/peterpresentpham" target="_blank" rel="noopener noreferrer">GitHub</a><a class="btn g" href="https://www.linkedin.com/in/peter-present/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a class="btn g" href="/">Portfolio</a></p>`}
   ${welcome?'':'<p class="note">Music on the speaker: Bach, Prelude in C (Kimiko Ishizaka, CC0) in the daytime; Satie, Gymnopédie No. 1 (Robin Alciatore via Musopen, public domain) at night.</p>'}
   ${welcome?'<div style="margin-top:18px"><button class="btn" id="enter" type="button">Come in →</button></div>':''}`;
 
@@ -51,7 +51,7 @@ export const makeSpots = () => ({
     <div class="eyebrow">Workbench</div><h2 id="ptitle">What I build with day to day</h2>
     <div class="row">
       <a href="https://github.com/peterpresentpham/profile" target="_blank" rel="noopener noreferrer"><span>This profile site</span><span>Next · React · Tailwind</span></a>
-      <a href="https://github.com/peterpresentpham/nestjs-project" target="_blank" rel="noopener noreferrer"><span>NestJS backend</span><span>PostgreSQL · Redis · WebSocket · JWT</span></a>
+      <a href="https://github.com/peterpresentpham/lineagraph" target="_blank" rel="noopener noreferrer"><span>Sử Phả, a knowledge graph of history</span><span>Postgres · Express · Next.js</span></a>
       <a href="https://www.npmjs.com/package/@peter-present/react-hook-utils" target="_blank" rel="noopener noreferrer"><span>react-hook-utils</span><span>npm package</span></a>
     </div>
     <h3>What I reach for</h3>
@@ -60,7 +60,7 @@ export const makeSpots = () => ({
   phone:{label:'Phone — Say hi',x:838,y:420,w:52,h:26,html:`
     <div class="eyebrow">Say hi</div><h2 id="ptitle">Found something you like?</h2>
     <p>Happy to talk about any of this — games, languages, ZK, or why days feel the same.</p>
-    <a class="btn" href="mailto:phamhongphuc.present@gmail.com">Email</a><a class="btn g" href="https://github.com/peterpresentpham" target="_blank" rel="noopener noreferrer">GitHub</a><a class="btn g" href="https://www.linkedin.com/in/peter-present/" target="_blank" rel="noopener noreferrer">LinkedIn</a>`},
+    <a class="btn" href="mailto:phamhongphuc.present@gmail.com">Email</a><a class="btn g" href="https://github.com/peterpresentpham" target="_blank" rel="noopener noreferrer">GitHub</a><a class="btn g" href="https://www.linkedin.com/in/peter-present/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a class="btn g" href="/">Portfolio</a>`},
   lamp:{label:'Lamp — toggle light',x:604,y:326,w:112,h:122,lamp:true},
   ceiling:{label:'Chandelier — toggle light',x:528,y:-14,w:144,h:76,ceil:true},
   cat:{label:'Cat — say hi',x:462,y:626,w:122,h:62,cat:true},

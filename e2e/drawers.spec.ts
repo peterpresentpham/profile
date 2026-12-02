@@ -3,7 +3,7 @@ import { byLabel, openRoom, panel, press, watchErrors } from './lib/room';
 
 const DRAWERS: [label: string, heading: RegExp | null][] = [
   ['Window — Fantasy World', null],
-  ['Wall clock — Như Hôm Qua', null],
+  ['Wall clock', null],
   ['Caro board — Playground', null],
   ['Corkboard — Recovery Wallet', null],
   ['Bookshelf — Writing', null],
