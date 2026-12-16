@@ -1,4 +1,4 @@
-/* Ported from concept/room2d-fullscreen.html — all rules are scoped to .room-root */
+/* All rules are scoped to .room-root */
 
 @keyframes ffa{0%,100%{transform:translate(0,0)}20%{transform:translate(46px,-30px)}45%{transform:translate(18px,-64px)}70%{transform:translate(-40px,-22px)}}
 @keyframes ffb{0%,100%{transform:translate(0,0)}25%{transform:translate(-52px,-18px)}50%{transform:translate(-24px,26px)}75%{transform:translate(34px,12px)}}

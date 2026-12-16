@@ -23,7 +23,7 @@ The site has two independent parts. Do not merge them into shared abstractions.
   components only, no client JS. All its text lives in `src/content/portfolio.ts`; the views only lay it out. A
   project with a `caseStudy` gets its page, its social image and its sitemap entry automatically.
 - **The room** (`/legacy`, the previous site): an imperative engine in `src/views/room/`, `src/views/outside/` and
-  `src/views/shared/`, ported from `concept/room2d-fullscreen.html`. Its files are deliberately compact and start with
+  `src/views/shared/`. Its files are deliberately compact and start with
   `/* eslint-disable */`. Keep their style; do not refactor them into React.
 - Keep route files in `app/` thin: metadata and composition only. Page metadata goes through
   `src/configs/pageMetadata.ts`; site-wide values live in `src/configs/siteMetadata.ts`.

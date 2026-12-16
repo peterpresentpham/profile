@@ -1,7 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { otherWork, profile, projects, skills, writing, type Project } from 'src/content/portfolio';
-import { A, SectionHeading, Shell, Tags } from './parts';
+import styles from './ProjectCard.module.css';
+import ProjectCardList from './ProjectCardList';
+import { A, Diagram, SectionHeading, Shell, Tags } from './parts';
 
 const contactLinks = [
   { label: 'Email', href: `mailto:${profile.email}` },
@@ -12,7 +14,10 @@ const contactLinks = [
 function ProjectCard({ p, n }: { p: Project; n: number }) {
   const caseStudy = p.caseStudy ? `/work/${p.slug}` : null;
   return (
-    <article className="group border-pf-line bg-pf-surface hover:border-pf-accent/50 relative overflow-hidden rounded-lg border transition-colors">
+    <article
+      className={`group border-pf-line bg-pf-surface hover:border-pf-accent/50 focus-within:border-pf-accent/50 relative overflow-hidden rounded-lg border motion-safe:transition-colors ${styles.frame}`}
+    >
+      {p.cover && <Diagram d={p.cover} cover />}
       {p.image && (
         <Image
           src={p.image.src}
@@ -30,7 +35,10 @@ function ProjectCard({ p, n }: { p: Project; n: number }) {
         </div>
         <h3 className="text-pf-text text-lg font-semibold">
           {caseStudy ? (
-            <Link href={caseStudy} className="hover:text-pf-accent">
+            <Link
+              href={caseStudy}
+              className="group-hover:text-pf-accent focus-visible:text-pf-accent after:absolute after:inset-0 motion-safe:transition-colors"
+            >
               {p.title}
             </Link>
           ) : (
@@ -38,6 +46,7 @@ function ProjectCard({ p, n }: { p: Project; n: number }) {
           )}
         </h3>
         <p className="text-pf-muted mt-2">{p.tagline}</p>
+        <p className="text-pf-muted mt-2 font-mono text-xs">{p.role}</p>
         <ul className="mt-4 space-y-1.5 text-sm">
           {p.highlights.map((h) => (
             <li key={h} className="flex gap-2">
@@ -51,18 +60,30 @@ function ProjectCard({ p, n }: { p: Project; n: number }) {
         <div className="mt-5">
           <Tags items={p.stack} />
         </div>
-        <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-sm">
-          {caseStudy && (
-            <Link href={caseStudy} className="text-pf-accent hover:underline">
-              Read the case study →
-            </Link>
-          )}
-          {p.links.map((l) => (
-            <A key={l.href} href={l.href} className="text-pf-muted hover:text-pf-text">
-              {l.label}
-            </A>
-          ))}
-        </p>
+        {(caseStudy || p.links.length > 0) && (
+          <p className="mt-5 flex flex-wrap gap-x-5 gap-y-6 font-mono text-sm">
+            {caseStudy && (
+              <Link
+                href={caseStudy}
+                className="group/study text-pf-accent relative z-10 -my-3 py-3 hover:underline focus-visible:underline"
+              >
+                Read the case study{' '}
+                <span className="inline-block motion-safe:transition-transform motion-safe:group-hover/study:translate-x-0.5 motion-safe:group-focus-visible/study:translate-x-0.5">
+                  →
+                </span>
+              </Link>
+            )}
+            {p.links.map((l) => (
+              <A
+                key={l.href}
+                href={l.href}
+                className="text-pf-muted hover:text-pf-text relative z-10 -my-3 py-3"
+              >
+                {l.label}
+              </A>
+            ))}
+          </p>
+        )}
       </div>
     </article>
   );
@@ -93,11 +114,14 @@ function LinkRows({ rows }: { rows: { label: string; href: string; note: string 
 export default function Home() {
   return (
     <Shell>
-      <section aria-labelledby="intro" className="mb-24">
+      <section aria-labelledby="intro" className="mb-16">
         <p className="text-pf-accent mb-4 font-mono text-sm">Hi, my name is</p>
         <h1 id="intro" className="text-pf-text text-4xl font-bold tracking-tight sm:text-5xl">
           {profile.name}
         </h1>
+        <p className="text-pf-muted mt-3 font-mono text-sm">
+          but you can call me <span className="text-pf-accent">{profile.nickname}</span>
+        </p>
         <p className="text-pf-muted mt-3 text-lg sm:text-xl">{profile.role}</p>
         <div className="mt-8 max-w-2xl space-y-4 leading-relaxed">
           {profile.intro.map((t) => (
@@ -105,7 +129,9 @@ export default function Home() {
           ))}
         </div>
         <p className="text-pf-muted mt-6 flex items-center gap-2 font-mono text-sm">
-          <span className="bg-pf-accent inline-block size-2 rounded-full" aria-hidden="true" />
+          <span className="bg-pf-accent relative size-2 shrink-0 rounded-full" aria-hidden="true">
+            <span className="bg-pf-accent absolute inset-0 rounded-full opacity-0 motion-safe:animate-[ping_650ms_ease-out_1_forwards] motion-safe:opacity-50" />
+          </span>
           {profile.status}
         </p>
         <p className="mt-8 flex flex-wrap gap-3 font-mono text-sm">
@@ -127,11 +153,11 @@ export default function Home() {
 
       <section aria-labelledby="work" className="mb-24">
         <SectionHeading id="work">Selected work</SectionHeading>
-        <div className="space-y-6">
+        <ProjectCardList>
           {projects.map((p, i) => (
             <ProjectCard key={p.slug} p={p} n={i + 1} />
           ))}
-        </div>
+        </ProjectCardList>
       </section>
 
       <section aria-labelledby="other" className="mb-24">
@@ -165,6 +191,17 @@ export default function Home() {
           </A>
           . For my CV and work history, send me a line and I&apos;ll reply with it. I&apos;m also
           happy to walk through any of these projects in more depth.
+        </p>
+        <p className="mt-6 flex flex-wrap gap-3 font-mono text-sm">
+          {contactLinks.slice(1).map((l) => (
+            <A
+              key={l.href}
+              href={l.href}
+              className="border-pf-line hover:border-pf-accent hover:text-pf-accent rounded border px-4 py-2"
+            >
+              {l.label}
+            </A>
+          ))}
         </p>
       </section>
     </Shell>

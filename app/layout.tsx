@@ -6,7 +6,10 @@ import { siteMetadata } from 'src/configs/siteMetadata';
 import 'src/styles/globals.css';
 
 const inter = Inter({ subsets: ['latin', 'vietnamese'], variable: '--font-inter' });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono' });
+const mono = JetBrains_Mono({
+  subsets: ['latin', 'vietnamese'],
+  variable: '--font-jetbrains-mono',
+});
 type Props = Readonly<{ children: ReactNode }>;
 
 const { title, description, url, siteName, keywords, icons, twitterHandle, gtmId } = siteMetadata;

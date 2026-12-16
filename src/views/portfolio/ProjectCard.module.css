@@ -1,0 +1,32 @@
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .frame[data-spotlight] {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--color-pf-surface), var(--color-pf-surface)) padding-box,
+      radial-gradient(
+          var(--spotlight-radius) circle at var(--spotlight-x) var(--spotlight-y),
+          var(--color-pf-accent),
+          var(--color-pf-line)
+        )
+        border-box;
+  }
+
+  .frame::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: radial-gradient(
+      220px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+      color-mix(in oklab, var(--color-pf-accent) 13%, transparent),
+      transparent
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease-out;
+    content: '';
+  }
+
+  .frame[data-spotlight]::before {
+    opacity: 1;
+  }
+}

@@ -1,6 +1,6 @@
 /* eslint-disable */
-// Full-screen interactive room. The scene is built imperatively by `initRoom`, ported from
-// concept/room2d-fullscreen.html; it owns everything under `root` and returns its own teardown.
+// Full-screen interactive room. The scene is built imperatively by `initRoom`; it owns everything
+// under `root` and returns its own teardown.
 //
 // This file deliberately exports ONLY the component: React Fast Refresh treats such a module as a
 // refresh boundary, so editing the engine (or markup.ts, which it imports) re-runs the effect below.

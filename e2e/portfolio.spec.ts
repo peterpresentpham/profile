@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test('home lists the work and links every case study', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText('Peter Present');
+  await expect(page.locator('h1')).toHaveText('Phạm Hồng Phúc');
   await expect(page.locator('#work')).toBeVisible();
   const studies = page.getByRole('link', { name: 'Read the case study →' });
   expect(await studies.count()).toBeGreaterThanOrEqual(2);

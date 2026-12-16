@@ -1,17 +1,50 @@
 import Link from 'next/link';
 import { caseStudies, type Section } from 'src/content/portfolio';
-import { A, CodeBlock, Figure, Flow, Metrics, SectionHeading, Shell, Tags } from './parts';
+import { A, CodeBlock, Diagram, Figure, Flow, Metrics, SectionHeading, Shell, Tags } from './parts';
 
 type Study = (typeof caseStudies)[number];
+
+const anchor = (heading: string) =>
+  heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/** Sits in the empty margin beside the text, so only on screens wide enough to have one. */
+function Contents({ headings }: { headings: string[] }) {
+  return (
+    <nav
+      aria-label="On this page"
+      className="absolute top-12 bottom-24 left-full ml-6 hidden w-48 xl:block"
+    >
+      <div className="sticky top-24">
+        <p className="text-pf-muted mb-2 font-mono text-xs">On this page</p>
+        <ul className="border-pf-line border-l">
+          {headings.map((h) => (
+            <li key={h}>
+              <a
+                href={`#${anchor(h)}`}
+                className="text-pf-muted hover:text-pf-accent hover:border-pf-accent -ml-px block border-l border-transparent py-1.5 pl-3 text-xs leading-snug"
+              >
+                {h}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  );
+}
 
 function Block({ s }: { s: Section }) {
   return (
     <section className="mb-14">
-      <SectionHeading>{s.heading}</SectionHeading>
+      <SectionHeading id={anchor(s.heading)}>{s.heading}</SectionHeading>
       <div className="space-y-5 leading-relaxed">
         {s.body?.map((t) => (
           <p key={t}>{t}</p>
         ))}
+        {s.diagram && <Diagram d={s.diagram} />}
         {s.flow && <Flow steps={s.flow} />}
         {s.points && (
           <ul className="space-y-3">
@@ -44,8 +77,14 @@ export default function CaseStudy({ p }: { p: Study }) {
 
   return (
     <Shell>
-      <p className="mb-10 font-mono text-sm">
-        <Link href="/#work" className="text-pf-muted hover:text-pf-accent">
+      <Contents
+        headings={[...cs.sections.map((s) => s.heading), 'Trade-offs', cs.status.heading]}
+      />
+      <p className="mb-7 font-mono text-sm">
+        <Link
+          href="/#work"
+          className="text-pf-muted hover:text-pf-accent inline-flex min-h-11 items-center"
+        >
           ← All work
         </Link>
       </p>
@@ -68,14 +107,18 @@ export default function CaseStudy({ p }: { p: Study }) {
           <dd>
             <Tags items={p.stack} />
           </dd>
-          <dt className="text-pf-muted font-mono">Links</dt>
-          <dd className="flex flex-wrap gap-x-5 gap-y-1 font-mono">
-            {p.links.map((l) => (
-              <A key={l.href} href={l.href} className="text-pf-accent hover:underline">
-                {l.label}
-              </A>
-            ))}
-          </dd>
+          {p.links.length > 0 && (
+            <>
+              <dt className="text-pf-muted font-mono">Links</dt>
+              <dd className="flex flex-wrap gap-x-5 gap-y-1 font-mono">
+                {p.links.map((l) => (
+                  <A key={l.href} href={l.href} className="text-pf-accent hover:underline">
+                    {l.label}
+                  </A>
+                ))}
+              </dd>
+            </>
+          )}
         </dl>
       </header>
 
@@ -96,7 +139,7 @@ export default function CaseStudy({ p }: { p: Study }) {
       ))}
 
       <section className="mb-14">
-        <SectionHeading>Trade-offs</SectionHeading>
+        <SectionHeading id={anchor('Trade-offs')}>Trade-offs</SectionHeading>
         <div className="space-y-6">
           {cs.tradeOffs.map((t) => (
             <article

@@ -13,6 +13,43 @@ export type Code = {
   code: string;
 };
 
+type Tone = 'accent' | 'muted';
+
+/** A boxes-and-arrows drawing, rendered as inline SVG in the page's colours. Coordinates are viewBox units. */
+export type Diagram = {
+  /** Unique on the page; prefixes the SVG ids. */
+  id: string;
+  /** What the drawing says, read by screen readers instead of it. */
+  alt: string;
+  caption?: string;
+  width: number;
+  height: number;
+  /** Dashed frames drawn behind the boxes, label at the top left. */
+  groups?: { label: string; x: number; y: number; w: number; h: number; tone?: Tone }[];
+  /** `sub` is a smaller second line; `\n` starts another. accent = highlighted, muted = outside the system. */
+  nodes: {
+    id: string;
+    label: string;
+    sub?: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    tone?: Tone;
+  }[];
+  /** Arrows between box centres, cut at the box edges; `via` adds bends. */
+  edges: {
+    from: string;
+    to: string;
+    label?: string;
+    labelAt?: [number, number];
+    via?: [number, number][];
+    dashed?: boolean;
+    /** Arrowheads at both ends. */
+    both?: boolean;
+  }[];
+};
+
 export type Section = {
   heading: string;
   /** Paragraphs. */
@@ -25,6 +62,8 @@ export type Section = {
   pre?: string;
   code?: Code;
   image?: Image;
+  /** Drawn after the paragraphs. */
+  diagram?: Diagram;
 };
 
 export type Metric = { value: string; label: string };
@@ -47,6 +86,8 @@ export type Project = {
   links: Link[];
   /** Shown on the home card and at the top of the case study. */
   image?: Image;
+  /** A small drawing for the top of the home card, for projects with no screenshot. 16:7. */
+  cover?: Diagram;
   /** Present only for projects with a full case study page at /work/[slug]. */
   caseStudy?: {
     summary: string;
@@ -58,11 +99,13 @@ export type Project = {
 };
 
 export const profile = {
-  name: 'Peter Present',
-  role: 'Software engineer: full-stack web, data modelling, applied cryptography',
+  name: 'Phạm Hồng Phúc',
+  nickname: 'Peter (Present)',
+  role: 'Software engineer: full-stack web, backend systems and data',
   intro: [
-    'I build web systems end to end: Postgres schemas, APIs, interfaces, CI and deploys.',
-    'I do my best work where the problem needs a real algorithm: graph search over a history database, zero-knowledge proofs for wallet recovery, worlds and languages generated from a seed.',
+    'I build web systems end to end: Postgres schemas, APIs, interfaces, background jobs, CI and deploys.',
+    'At TeenCare I work on the platform that recruits, schedules and pays its mentors, in production: job queues in Postgres, versioned pay rules, role-based access and Google Meet integration.',
+    'Outside work I like problems that need a real algorithm: graph search over a history database, zero-knowledge proofs for wallet recovery, worlds and languages generated from a seed.',
   ],
   status: 'Open to software engineering roles.',
   email: 'phamhongphuc.present@gmail.com',
@@ -76,7 +119,861 @@ const GH = 'https://github.com/peterpresentpham';
 
 export const projects: Project[] = [
   {
+    // Work project: the repo is private, so there are no links and no code hrefs.
+    // Numbers come from the production database, git history and the design lead's public
+    // case study; see docs/todo.md.
+    slug: 'teencare',
+    cover: {
+      id: 'cover-teencare',
+      alt: 'Recruiting, scheduling and pay, all running on one Postgres with job queues.',
+      width: 480,
+      height: 210,
+      nodes: [
+        { id: 'recruit', label: 'Recruiting', sub: '14 states', x: 25, y: 35, w: 122, h: 54 },
+        {
+          id: 'schedule',
+          label: 'Scheduling',
+          sub: 'Calendar + Meet',
+          x: 179,
+          y: 35,
+          w: 122,
+          h: 54,
+        },
+        { id: 'pay', label: 'Pay', sub: 'versioned rules', x: 333, y: 35, w: 122, h: 54 },
+        {
+          id: 'db',
+          label: 'Postgres',
+          sub: 'job queues',
+          x: 149,
+          y: 135,
+          w: 182,
+          h: 52,
+          tone: 'accent',
+        },
+      ],
+      edges: [
+        { from: 'recruit', to: 'schedule' },
+        { from: 'schedule', to: 'pay' },
+        { from: 'recruit', to: 'db' },
+        { from: 'schedule', to: 'db' },
+        { from: 'pay', to: 'db' },
+      ],
+    },
+    title: 'TeenCare: mentor platform',
+    tagline:
+      'Recruiting, scheduling and payroll for the mentors of an online education company, in production.',
+    year: '2026 – now',
+    role: 'Full-stack engineer; second-largest contributor (285 commits) of 10+',
+    stack: [
+      'TypeScript',
+      'Next.js',
+      'React',
+      'Express',
+      'PostgreSQL',
+      'Drizzle',
+      'Supabase',
+      'Google APIs',
+      'Vitest',
+      'Playwright',
+      'Railway',
+    ],
+    highlights: [
+      'Pay mentors could trust: at launch only 11 of 45 mentors said the portal matched their pay. I turned 1:1 pay, group-class attendance rate and penalties into rule modules, tested against the operations spec.',
+      'Recruitment as a 14-state lifecycle with 39 allowed moves, each logged with who made it: ~60% happen automatically, and the median applicant is ready to teach ~10 days after applying.',
+      'Notices that arrive once: a Postgres job queue (SKIP LOCKED leases, retries, dead letters) with dedupe keys. Moved the live apps from Neon to Supabase with copy-and-verify scripts and a rollback plan.',
+    ],
+    links: [],
+    caseStudy: {
+      summary:
+        'TeenCare pairs teenagers with mentors for 1:1 coaching and small group classes taught over Google Meet. The mentor platform runs the mentor side end to end: recruiting and training applicants, scheduling classes, collecting attendance evidence from Meet, reports for parents, and mentor pay. I work across all of it as a full-stack engineer. This page is about the architecture that lets it grow: services that each own their data, job queues in Postgres, pay rules stored as versioned data, and written contracts between services.',
+      metrics: [
+        { value: '6', label: 'deployable services from one monorepo' },
+        { value: '160+', label: 'forward-only SQL migrations' },
+        { value: '19', label: 'versioned OpenAPI contracts' },
+        { value: '14 / 39', label: 'mentor lifecycle states and audited transitions' },
+      ],
+      sections: [
+        {
+          heading: 'The problem',
+          body: [
+            'A mentor goes through many steps before teaching: an application, an interview, a group training, a test, a mock lesson, a contract, a profile. After that they teach several kinds of class, and each kind has its own rules for attendance, reports and pay.',
+            'The old system kept these rules in code branches and spread the data over several databases. Each new program or pay rule meant edits in many places, and mentors could not always see why they were paid what they were paid.',
+          ],
+        },
+        {
+          heading: 'Where it fits',
+          body: [
+            'The company runs two platforms. Other teams build the one for sales, subscriptions and families. My team builds the mentor platform, which owns everything about mentors, classes and sessions. The two talk only over HTTP contracts, never through each other’s database.',
+          ],
+          diagram: {
+            id: 'tc-context',
+            alt: 'Context diagram. On the left, the mentor platform: the mentor portal and staff admin call an applicant API and an LMS API, each with its own Postgres schema, and a worker claims jobs from the learning data. On the right, outside it: parent and sales apps call a core service, which calls the LMS API over an HTTP contract; a Meet extension sends attendance to the LMS API; the worker drives Google Calendar and Meet.',
+            caption: 'Simplified. Green: the platform I work on. Dashed boxes: systems outside it.',
+            width: 760,
+            height: 380,
+            groups: [
+              { label: 'mentor platform', x: 20, y: 20, w: 310, h: 345, tone: 'accent' },
+              { label: 'company platform (other teams)', x: 400, y: 20, w: 340, h: 175 },
+            ],
+            nodes: [
+              {
+                id: 'front',
+                label: 'Mentor portal · Staff admin',
+                sub: 'Next.js',
+                x: 40,
+                y: 45,
+                w: 270,
+                h: 48,
+              },
+              {
+                id: 'appApi',
+                label: 'Applicant API',
+                sub: 'Express',
+                x: 40,
+                y: 135,
+                w: 125,
+                h: 48,
+              },
+              {
+                id: 'lmsApi',
+                label: 'LMS API',
+                sub: 'Express · OpenAPI',
+                x: 185,
+                y: 135,
+                w: 125,
+                h: 48,
+              },
+              {
+                id: 'recDb',
+                label: 'Recruitment',
+                sub: 'Postgres schema',
+                x: 40,
+                y: 220,
+                w: 125,
+                h: 48,
+              },
+              {
+                id: 'lmsDb',
+                label: 'Learning',
+                sub: 'Postgres schema',
+                x: 185,
+                y: 220,
+                w: 125,
+                h: 48,
+              },
+              {
+                id: 'worker',
+                label: 'Worker',
+                sub: 'job queues in Postgres',
+                x: 40,
+                y: 300,
+                w: 270,
+                h: 48,
+                tone: 'accent',
+              },
+              {
+                id: 'apps',
+                label: 'Parent and sales apps',
+                x: 420,
+                y: 45,
+                w: 300,
+                h: 40,
+                tone: 'muted',
+              },
+              {
+                id: 'core',
+                label: 'Core service',
+                sub: 'sales, subscriptions, families',
+                x: 420,
+                y: 120,
+                w: 300,
+                h: 52,
+                tone: 'muted',
+              },
+              {
+                id: 'ext',
+                label: 'Meet extension',
+                sub: 'in the mentor’s browser',
+                x: 420,
+                y: 215,
+                w: 300,
+                h: 48,
+                tone: 'muted',
+              },
+              {
+                id: 'google',
+                label: 'Google Calendar & Meet',
+                sub: 'events, Meet links, presence',
+                x: 420,
+                y: 300,
+                w: 300,
+                h: 48,
+                tone: 'muted',
+              },
+            ],
+            edges: [
+              { from: 'front', to: 'appApi' },
+              { from: 'front', to: 'lmsApi' },
+              { from: 'appApi', to: 'recDb' },
+              { from: 'lmsApi', to: 'lmsDb' },
+              { from: 'worker', to: 'lmsDb', label: 'claims jobs', labelAt: [262, 284] },
+              { from: 'apps', to: 'core' },
+              { from: 'core', to: 'lmsApi', label: 'HTTP contract', labelAt: [365, 152] },
+              { from: 'ext', to: 'lmsApi', label: 'attendance', labelAt: [372, 212] },
+              { from: 'worker', to: 'google', label: 'jobs' },
+            ],
+          },
+        },
+        {
+          heading: 'Architecture',
+          body: [
+            'Five apps and three shared packages in one pnpm monorepo, deployed as six services. Two backends each own one Postgres schema. The frontends never touch a database. One worker runs every background queue, and the queues are tables in Postgres.',
+          ],
+          diagram: {
+            id: 'tc-arch',
+            alt: 'Architecture diagram. The mentor portal and the staff admin both call the applicant API and the LMS API, which talk to each other over HTTP. Other services reach the LMS API over HTTP only. The applicant API owns the recruitment schema and the LMS API owns the learning schema; a migrator alone changes the learning schema. One worker claims jobs from the learning schema and drives Google Calendar and Meet, email and the in-app bell.',
+            caption: 'Six services: two frontends, two APIs, the migrator and the worker.',
+            width: 760,
+            height: 420,
+            nodes: [
+              {
+                id: 'portal',
+                label: 'Mentor portal',
+                sub: 'Next.js · applicants and mentors',
+                x: 20,
+                y: 20,
+                w: 220,
+                h: 52,
+              },
+              {
+                id: 'admin',
+                label: 'Staff admin',
+                sub: 'Next.js · recruiting, classes, pay',
+                x: 270,
+                y: 20,
+                w: 220,
+                h: 52,
+              },
+              {
+                id: 'appApi',
+                label: 'Applicant API',
+                sub: 'Express · lifecycle, roles',
+                x: 20,
+                y: 125,
+                w: 220,
+                h: 52,
+              },
+              {
+                id: 'lmsApi',
+                label: 'LMS API',
+                sub: 'Express · OpenAPI contracts',
+                x: 270,
+                y: 125,
+                w: 220,
+                h: 52,
+              },
+              {
+                id: 'others',
+                label: 'Other services',
+                sub: 'core service, Meet extension,\nparent app',
+                x: 540,
+                y: 119,
+                w: 200,
+                h: 64,
+                tone: 'muted',
+              },
+              {
+                id: 'recDb',
+                label: 'Recruitment schema',
+                sub: 'lifecycle, events, permissions',
+                x: 20,
+                y: 230,
+                w: 220,
+                h: 52,
+              },
+              {
+                id: 'lmsDb',
+                label: 'Learning schema',
+                sub: 'classes, sessions, evidence, pay',
+                x: 270,
+                y: 230,
+                w: 220,
+                h: 52,
+              },
+              {
+                id: 'migrator',
+                label: 'Migrator',
+                sub: 'runs once per deploy, then exits',
+                x: 540,
+                y: 230,
+                w: 200,
+                h: 52,
+              },
+              {
+                id: 'worker',
+                label: 'Worker',
+                sub: 'one process, every queue: calendar, evidence, notices, ops',
+                x: 20,
+                y: 340,
+                w: 470,
+                h: 52,
+              },
+              {
+                id: 'google',
+                label: 'Google Calendar & Meet',
+                x: 540,
+                y: 322,
+                w: 200,
+                h: 40,
+                tone: 'muted',
+              },
+              {
+                id: 'mail',
+                label: 'Email + in-app bell',
+                x: 540,
+                y: 372,
+                w: 200,
+                h: 40,
+                tone: 'muted',
+              },
+            ],
+            edges: [
+              { from: 'portal', to: 'appApi' },
+              { from: 'portal', to: 'lmsApi' },
+              { from: 'admin', to: 'appApi' },
+              { from: 'admin', to: 'lmsApi' },
+              { from: 'appApi', to: 'lmsApi', both: true },
+              { from: 'others', to: 'lmsApi', label: 'HTTP only', labelAt: [515, 112] },
+              { from: 'appApi', to: 'recDb' },
+              { from: 'lmsApi', to: 'lmsDb' },
+              { from: 'migrator', to: 'lmsDb', label: 'DDL', labelAt: [515, 246] },
+              {
+                from: 'worker',
+                to: 'lmsDb',
+                via: [[380, 340]],
+                label: 'SKIP LOCKED',
+                labelAt: [380, 311],
+              },
+              { from: 'worker', to: 'google' },
+              { from: 'worker', to: 'mail' },
+            ],
+          },
+        },
+        {
+          heading: 'One owner per database',
+          points: [
+            'Each service connects only to the data it owns. Reads and writes across domains go through an HTTP contract owned by the other service, keyed by stable ids.',
+            'A CI check fails the build when a service gains direct access to another service’s database.',
+            'Only a dedicated migrator holds the right to change the schema. It applies the ordered migrations once and exits; the other services wait until the migration they need exists, so services can deploy in any order.',
+            'The schema location comes from configuration, so moving the data to a new Postgres provider, or running two environments side by side, was a configuration change.',
+          ],
+        },
+        {
+          heading: 'Background work without a message broker',
+          body: [
+            'Most background work starts from a row written in the same database, so the queues are Postgres tables too. Every queue follows one pattern: claim a batch with FOR UPDATE SKIP LOCKED, take back a claim whose lock is too old, retry on a schedule, and stop at a dead state that a person can inspect.',
+            'I built the mentor notice queue: email plus an in-app bell when a class is assigned, changes teacher, is cancelled or is about to end. It does not touch any code that writes schedules. It reads the session event log a little behind real time and re-reads a short window in case a long transaction committed late. Each notice has a dedupe key, so reading the same event twice is harmless.',
+          ],
+          diagram: {
+            id: 'tc-notices',
+            alt: 'Data flow of the notice queue. Schedule changes from the admin, the APIs and scripts land in the session event log. A notice reader follows the log with a cursor and a re-read window and writes notice jobs with a unique dedupe key. The worker claims jobs with SKIP LOCKED and sends email with the same idempotency key on every attempt, plus an in-app bell. A failed job waits and goes back to the queue; after a fixed number of attempts it is marked dead for a person to inspect.',
+            caption:
+              'Green: the parts I built. Nothing on the write path of a schedule change waits for a notice.',
+            width: 815,
+            height: 350,
+            nodes: [
+              {
+                id: 'writers',
+                label: 'Schedule changes',
+                sub: 'admin, APIs, scripts',
+                x: 20,
+                y: 20,
+                w: 160,
+                h: 52,
+              },
+              {
+                id: 'log',
+                label: 'Session event log',
+                sub: 'one row per change',
+                x: 200,
+                y: 20,
+                w: 160,
+                h: 52,
+              },
+              {
+                id: 'reader',
+                label: 'Notice reader',
+                sub: 'cursor + re-read window',
+                x: 380,
+                y: 20,
+                w: 170,
+                h: 52,
+                tone: 'accent',
+              },
+              {
+                id: 'jobs',
+                label: 'Notice jobs',
+                sub: 'unique dedupe key',
+                x: 580,
+                y: 20,
+                w: 160,
+                h: 52,
+                tone: 'accent',
+              },
+              {
+                id: 'worker',
+                label: 'Worker',
+                sub: 'claim with SKIP LOCKED',
+                x: 580,
+                y: 140,
+                w: 160,
+                h: 52,
+                tone: 'accent',
+              },
+              {
+                id: 'email',
+                label: 'Email',
+                sub: 'same idempotency key',
+                x: 380,
+                y: 122,
+                w: 170,
+                h: 48,
+                tone: 'muted',
+              },
+              { id: 'bell', label: 'In-app bell', x: 380, y: 192, w: 170, h: 40, tone: 'muted' },
+              {
+                id: 'retry',
+                label: 'Retry later',
+                sub: 'backoff: minutes to hours',
+                x: 580,
+                y: 270,
+                w: 160,
+                h: 52,
+              },
+              {
+                id: 'dead',
+                label: 'Dead',
+                sub: 'kept for a person to inspect',
+                x: 320,
+                y: 270,
+                w: 170,
+                h: 52,
+              },
+            ],
+            edges: [
+              { from: 'writers', to: 'log' },
+              { from: 'log', to: 'reader' },
+              { from: 'reader', to: 'jobs' },
+              { from: 'jobs', to: 'worker', label: 'claim' },
+              { from: 'worker', to: 'email' },
+              { from: 'worker', to: 'bell' },
+              { from: 'worker', to: 'retry', label: 'failed' },
+              {
+                from: 'retry',
+                to: 'jobs',
+                via: [
+                  [778, 296],
+                  [778, 46],
+                ],
+                label: 'when due',
+                labelAt: [778, 170],
+              },
+              { from: 'retry', to: 'dead', label: 'max tries', dashed: true },
+            ],
+          },
+          points: [
+            'Retries back off from minutes to hours; after a fixed number of attempts the job is marked dead.',
+            'A provider quota error waits for the next quota window without using up an attempt.',
+            'Every attempt sends the same email idempotency key, so a worker that crashes after sending cannot mail twice.',
+          ],
+          code: {
+            caption: 'Claiming jobs from a Postgres queue (simplified)',
+            code: `UPDATE job SET status = 'processing', locked_at = now(), locked_by = $worker
+WHERE id IN (
+  SELECT id FROM job
+  WHERE (status IN ('pending', 'failed') AND available_at <= now())
+     OR (status = 'processing' AND locked_at < now() - interval '10 minutes')
+  ORDER BY available_at, id
+  LIMIT $limit
+  FOR UPDATE SKIP LOCKED
+)
+RETURNING id, kind, dedupe_key, attempt_count;`,
+          },
+        },
+        {
+          heading: 'A session, end to end',
+          body: [
+            'Each step writes facts, and the next step reads them. No step calls an outside service in the middle of a user request.',
+          ],
+          flow: [
+            {
+              title: 'Schedule',
+              detail:
+                'Staff create a class and its sessions; each session stores the policy version in force',
+            },
+            {
+              title: 'Calendar',
+              detail:
+                'A queued job creates the calendar event and Meet link; an idempotency key stops duplicates on retry',
+            },
+            {
+              title: 'Evidence',
+              detail: 'Jobs read Meet presence and recordings on a fixed schedule, then stop',
+            },
+            {
+              title: 'Attendance',
+              detail:
+                'The mentor marks the roster; the Meet extension fills only marks nobody has set',
+            },
+            {
+              title: 'Report',
+              detail:
+                'Group classes need full attendance and ratings before the report can be sent',
+            },
+            {
+              title: 'Pay',
+              detail:
+                'Pay and penalties come from the session’s policy version; mentors can appeal',
+            },
+          ],
+        },
+        {
+          heading: 'The mentor lifecycle',
+          body: [
+            'The mentor lifecycle has 14 states in use and 39 allowed transitions. One function performs every move: it updates the mentor, writes a transition and an event in one transaction, needs a reason, and never lets an AI recommendation change a state on its own. I added the rule that limits where each onboarding state can be entered from.',
+            'About 60% of transitions happen without staff action, and the median applicant is ready to teach about 10 days after applying.',
+          ],
+          diagram: {
+            id: 'tc-lifecycle',
+            alt: 'The mentor lifecycle, simplified. Apply, then an AI interview, group training with a test, and a mock lesson; then contract, profile, launch and active. Any step before active can end in rejected or withdrawn, with a 30-day pool for re-applying. An active mentor can move to and from paused, on leave, restricted or suspended.',
+            caption: 'Simplified: the real lifecycle has more states between these steps.',
+            width: 760,
+            height: 330,
+            nodes: [
+              {
+                id: 'apply',
+                label: 'Apply',
+                sub: 'form, CV, intro video',
+                x: 20,
+                y: 20,
+                w: 165,
+                h: 52,
+              },
+              {
+                id: 'interview',
+                label: 'AI interview',
+                sub: 'about 10 minutes',
+                x: 205,
+                y: 20,
+                w: 165,
+                h: 52,
+              },
+              {
+                id: 'training',
+                label: 'Training + test',
+                sub: 'group session on Meet',
+                x: 390,
+                y: 20,
+                w: 165,
+                h: 52,
+              },
+              {
+                id: 'mock',
+                label: 'Mock lesson',
+                sub: '45-minute trial',
+                x: 575,
+                y: 20,
+                w: 165,
+                h: 52,
+              },
+              {
+                id: 'contract',
+                label: 'Contract',
+                sub: 'contract and ID',
+                x: 575,
+                y: 135,
+                w: 165,
+                h: 52,
+              },
+              {
+                id: 'profile',
+                label: 'Profile',
+                sub: 'payment, profile, hours',
+                x: 390,
+                y: 135,
+                w: 165,
+                h: 52,
+              },
+              {
+                id: 'launch',
+                label: 'Launch',
+                sub: 'staff sign-off',
+                x: 205,
+                y: 135,
+                w: 165,
+                h: 52,
+              },
+              {
+                id: 'active',
+                label: 'Active',
+                sub: 'teaching',
+                x: 20,
+                y: 135,
+                w: 165,
+                h: 52,
+                tone: 'accent',
+              },
+              {
+                id: 'paused',
+                label: 'Paused · on leave',
+                sub: 'restricted, suspended',
+                x: 20,
+                y: 255,
+                w: 165,
+                h: 52,
+                tone: 'muted',
+              },
+              {
+                id: 'out',
+                label: 'Rejected or withdrawn',
+                sub: '30-day pool, then re-apply',
+                x: 390,
+                y: 255,
+                w: 350,
+                h: 52,
+                tone: 'muted',
+              },
+            ],
+            edges: [
+              { from: 'apply', to: 'interview' },
+              { from: 'interview', to: 'training' },
+              { from: 'training', to: 'mock' },
+              { from: 'mock', to: 'contract' },
+              { from: 'contract', to: 'profile' },
+              { from: 'profile', to: 'launch' },
+              { from: 'launch', to: 'active' },
+              { from: 'active', to: 'paused', both: true, dashed: true },
+              {
+                from: 'profile',
+                to: 'out',
+                via: [[472, 255]],
+                dashed: true,
+                label: 'from any earlier step',
+                labelAt: [565, 221],
+              },
+            ],
+          },
+        },
+        {
+          heading: 'Rules stored as data',
+          diagram: {
+            id: 'tc-pay',
+            alt: 'Data flow of mentor pay. The session with its policy version, the attendance from the roster and Meet evidence, and versioned violations feed the pay rules, one module per program. The rules produce pay lines stored as integer minor units with a currency. The mentor sees each line on the earnings page and can appeal one; staff review the appeal and adjust the pay lines.',
+            caption:
+              'Green: the rule modules. Every input is a stored fact, so pay can be recomputed and explained.',
+            width: 760,
+            height: 330,
+            nodes: [
+              {
+                id: 'session',
+                label: 'Session',
+                sub: 'keeps its policy version',
+                x: 20,
+                y: 20,
+                w: 200,
+                h: 52,
+              },
+              {
+                id: 'attend',
+                label: 'Attendance',
+                sub: 'roster + Meet evidence',
+                x: 20,
+                y: 95,
+                w: 200,
+                h: 52,
+              },
+              {
+                id: 'viol',
+                label: 'Violations',
+                sub: 'versioned types',
+                x: 20,
+                y: 170,
+                w: 200,
+                h: 52,
+              },
+              {
+                id: 'rules',
+                label: 'Pay rules',
+                sub: 'one module per program',
+                x: 290,
+                y: 95,
+                w: 180,
+                h: 52,
+                tone: 'accent',
+              },
+              {
+                id: 'lines',
+                label: 'Pay lines',
+                sub: 'integer minor units + currency',
+                x: 540,
+                y: 95,
+                w: 200,
+                h: 52,
+              },
+              {
+                id: 'earn',
+                label: 'Earnings page',
+                sub: 'the mentor sees each line',
+                x: 540,
+                y: 260,
+                w: 200,
+                h: 52,
+              },
+              {
+                id: 'appeal',
+                label: 'Appeal',
+                sub: 'the mentor disputes a line',
+                x: 290,
+                y: 260,
+                w: 180,
+                h: 52,
+              },
+              {
+                id: 'review',
+                label: 'Staff review',
+                sub: 'decide, then confirm',
+                x: 20,
+                y: 260,
+                w: 200,
+                h: 52,
+              },
+            ],
+            edges: [
+              { from: 'session', to: 'rules' },
+              { from: 'attend', to: 'rules' },
+              { from: 'viol', to: 'rules' },
+              { from: 'rules', to: 'lines' },
+              { from: 'lines', to: 'earn' },
+              { from: 'earn', to: 'appeal' },
+              { from: 'appeal', to: 'review' },
+              {
+                from: 'review',
+                to: 'lines',
+                via: [
+                  [120, 241],
+                  [600, 241],
+                ],
+                label: 'adjusts',
+                dashed: true,
+              },
+            ],
+          },
+          points: [
+            'Program policies have effective date ranges, and the database rejects overlapping ranges. A session keeps the policy version it was scheduled under, so a new pay rule never changes old pay.',
+            'Penalties are violation types with their own versions, and money is stored as integer minor units with a currency code.',
+            'Permissions are named resource.action with a risk level, and roles are only sets of permissions, so access changes need no deploy. A staff route not bound to a permission returns 403, and role changes are written to an audit log.',
+          ],
+        },
+        {
+          heading: 'Built to grow',
+          points: [
+            'New program: rows that set capacity, duration, schedule rules and pay, not a code branch.',
+            'New pay rule or penalty: a new policy version or violation type; old sessions keep their old rules.',
+            'New market: market rows with their own prices and pay.',
+            'New background job: a queue table and the same claim pattern, behind its own flag.',
+            'New notice kind: a mapping from lifecycle events to jobs, plus a template.',
+            'New consumer service: an OpenAPI contract and an authenticated client, never a database credential.',
+            'New staff permission or role: a catalog entry and a route binding.',
+            'New language for the mentor portal: one more locale folder next to Vietnamese and English.',
+          ],
+        },
+        {
+          heading: 'Changing it safely',
+          points: [
+            'Every change that touches data gets a written impact note: who writes and reads the tables, the flags, the rollout and the rollback. CI rejects a data-sensitive change without one. I wrote about 50 of them.',
+            'Risky behaviour ships behind a flag that is off by default, and fake side effects are refused in production.',
+            'Cross-repo features roll out in order. For schedule-change notices I added the endpoint and its contract in the core service, a gateway route, then the caller behind a flag. If the core service fails or is slow, the schedule change still goes through and the error is logged.',
+            'Tests in layers: pure-function unit tests, integration tests against a real Postgres, tests named after requirement documents, and Playwright end-to-end tests.',
+            'Schema changes are additive. Old columns stay until a later cleanup migration, and fixes go forward rather than down.',
+          ],
+        },
+        {
+          heading: 'What I built',
+          points: [
+            'The mentor notice queue, its migrations and worker stage, and the cross-repo schedule and pause notices.',
+            'Most of the applicant funnel and mentor portal: the new applicant flow, training and mock-call booking, the teaching schedule with Google Calendar sync, earnings, AI-assisted session reports, lesson plans, and the portal in Vietnamese and English.',
+            'Trainer reminders and co-host alerts, with unique indexes on the event log so an alert is sent once even with several API replicas.',
+            'Group-class rules: matching Meet rooms to the exact class occurrence instead of guessing, the attendance gate before reports, and attendance rate by class and teacher.',
+            'The move from Neon to Supabase with both environments usable, the move from Cloudinary to Google Cloud Storage, and N+1 query and streaming fixes.',
+          ],
+        },
+      ],
+      tradeOffs: [
+        {
+          decision: 'Job queues in Postgres instead of Redis or a broker',
+          why: 'The jobs come from rows in the same database, and the team runs a small set of managed services.',
+          gain: 'A job is created in the same transaction as the fact behind it, and anyone can inspect a queue with SQL',
+          cost: 'The worker polls, so work starts seconds to a minute late, and throughput is bounded by the database',
+        },
+        {
+          decision: 'Notices read the event log instead of hooking every writer',
+          why: 'Schedules change from several apps and scripts; changing all of them was risky.',
+          gain: 'Every entry point is covered without touching it',
+          cost: 'Notices arrive a few minutes late, and the re-read window only works because of dedupe keys',
+        },
+        {
+          decision: 'A separate migrator that alone can change the schema',
+          why: 'Running services should not be able to change the schema, and services deploy in no fixed order.',
+          gain: 'Least privilege, and services can deploy in any order because they wait for the migration they need',
+          cost: 'One more service, and deploys can wait while migrations run',
+        },
+        {
+          decision: 'HTTP contracts between services instead of shared SQL',
+          why: 'A database credential lets a service skip the owner’s authorization, transactions and audit.',
+          gain: 'Each schema can change behind its contract, and the boundary is enforced in CI',
+          cost: 'More latency and more failure cases to handle; a few shared reads remain as recorded exceptions',
+        },
+      ],
+      status: {
+        heading: 'Status',
+        body: [
+          'In production: the applicant funnel, the mentor portal, staff tools, the LMS API and the worker. Recent changes ship behind flags and roll out one by one.',
+          'The data model is mid-migration: programs move to the new model one at a time, with a full payroll cycle of old and new calculations side by side before each switch. At launch, 11 of 45 mentors said the portal matched their pay; making pay explainable is the goal of that work.',
+        ],
+      },
+    },
+  },
+  {
     slug: 'su-pha',
+    cover: {
+      id: 'cover-su-pha',
+      alt: 'Two people linked through their nearest common ancestor in a graph.',
+      width: 480,
+      height: 210,
+      nodes: [
+        {
+          id: 'root',
+          label: 'common ancestor',
+          sub: 'source + confidence',
+          x: 155,
+          y: 22,
+          w: 170,
+          h: 54,
+          tone: 'accent',
+        },
+        { id: 'a1', label: 'parent', x: 70, y: 105, w: 110, h: 34 },
+        { id: 'b1', label: 'parent', x: 300, y: 105, w: 110, h: 34 },
+        { id: 'a', label: 'person A', x: 25, y: 165, w: 120, h: 34 },
+        { id: 'b', label: 'person B', x: 335, y: 165, w: 120, h: 34 },
+      ],
+      edges: [
+        { from: 'root', to: 'a1' },
+        { from: 'root', to: 'b1' },
+        { from: 'a1', to: 'a' },
+        { from: 'b1', to: 'b' },
+        { from: 'a', to: 'b', dashed: true, both: true, label: 'how related?' },
+      ],
+    },
     title: 'Sử Phả: a knowledge graph of history',
     ogTitle: 'A knowledge graph of history',
     tagline:
@@ -229,6 +1126,39 @@ function costsTo(adjacency, targetId, maxCost, includeDisputed) {
   },
   {
     slug: 'recovery-wallet',
+    cover: {
+      id: 'cover-recovery-wallet',
+      alt: 'A guardian produces a zero-knowledge proof, which the wallet contract checks against stored hashes.',
+      width: 480,
+      height: 210,
+      nodes: [
+        {
+          id: 'guardian',
+          label: 'Guardian',
+          sub: 'stays private',
+          x: 18,
+          y: 78,
+          w: 122,
+          h: 54,
+          tone: 'muted',
+        },
+        {
+          id: 'proof',
+          label: 'zk-SNARK',
+          sub: '~2 s to prove',
+          x: 179,
+          y: 78,
+          w: 122,
+          h: 54,
+          tone: 'accent',
+        },
+        { id: 'wallet', label: 'Wallet', sub: 'stores hashes', x: 340, y: 78, w: 122, h: 54 },
+      ],
+      edges: [
+        { from: 'guardian', to: 'proof' },
+        { from: 'proof', to: 'wallet' },
+      ],
+    },
     title: 'Wallet recovery with private guardians',
     tagline:
       'Master’s thesis: an ERC-4337 smart-contract wallet that guardians can recover without their identities ever appearing on-chain.',
@@ -582,11 +1512,6 @@ export const writing: (Link & { note: string })[] = [
     href: 'https://experiment.peter-present.xyz/blog/master-thesis',
     note: 'Master’s thesis',
   },
-  {
-    label: 'How Fantasy World generates a world',
-    href: `${GH}/fantasy-world/tree/main/documents`,
-    note: 'Design docs: pipeline, hydrology, geopolitics',
-  },
 ];
 
 export const skills: { group: string; items: string[] }[] = [
@@ -597,7 +1522,29 @@ export const skills: { group: string; items: string[] }[] = [
   },
   {
     group: 'Backend & data',
-    items: ['Node.js', 'Express', 'NestJS', 'PostgreSQL', 'Drizzle', 'Redis', 'WebSocket'],
+    items: [
+      'Node.js',
+      'Express',
+      'NestJS',
+      'PostgreSQL',
+      'Supabase',
+      'Drizzle',
+      'Redis',
+      'WebSocket',
+      'OpenAPI',
+      'Google Calendar & Meet APIs',
+    ],
+  },
+  {
+    group: 'Architecture',
+    items: [
+      'Postgres job queues',
+      'Idempotency',
+      'RBAC',
+      'State machines',
+      'Versioned business rules',
+      'Database migrations',
+    ],
   },
   {
     group: 'Delivery',

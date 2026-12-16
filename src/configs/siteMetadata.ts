@@ -23,8 +23,8 @@ export const siteMetadata = {
   ],
   icons: {
     icon: [
-      { url: IMAGES.icon, type: 'image/svg+xml' },
-      { url: IMAGES.ico, sizes: '48x48' },
+      { url: IMAGES.ico, sizes: '16x16 32x32 48x48' },
+      { url: IMAGES.icon, sizes: 'any', type: 'image/svg+xml' },
     ],
     apple: IMAGES.apple,
   },
