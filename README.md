@@ -5,6 +5,7 @@ My personal site and portfolio.
 - `/`: the portfolio: selected work, other work, writing, skills, contact.
 - `/work/[slug]`: a case study per main project.
 - `/legacy`: the previous site, an interactive room (below).
+- `/llms.txt`, `/llms-full.txt`: the portfolio as Markdown for AI agents, built from the same content file.
 
 All the portfolio's text lives in `src/content/portfolio.ts`; the pages in `src/views/portfolio/` only lay it out.
 A project with a `caseStudy` gets its own page and a sitemap entry.

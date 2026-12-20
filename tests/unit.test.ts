@@ -8,6 +8,8 @@ import { rY, valleyLayout } from '../src/views/shared/valley';
 import { siteMetadata } from '../src/configs/siteMetadata';
 import sitemap from '../app/sitemap';
 import robots from '../app/robots';
+import { llmsFull, llmsIndex } from '../src/views/portfolio/llms';
+import { profile, projects } from '../src/content/portfolio';
 
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
 const everyDay = function* (from: number, to: number) {
@@ -218,5 +220,19 @@ describe('site metadata and crawler files', () => {
   it('image paths carry a cache-busting version and social image has the right size', () => {
     assert.match(siteMetadata.image.url, /\?v=\d+$/);
     assert.deepEqual([siteMetadata.image.width, siteMetadata.image.height], [1200, 630]);
+  });
+});
+
+describe('llms.txt', () => {
+  it('names the person, how to reach them and every project', () => {
+    for (const text of [llmsIndex(), llmsFull()]) {
+      assert.ok(text.startsWith(`# ${profile.name}`));
+      assert.ok(text.includes(profile.email));
+      for (const p of projects) assert.ok(text.includes(p.title), p.title);
+      assert.ok(!text.includes('undefined'));
+    }
+  });
+  it('links are absolute', () => {
+    assert.ok(!/\]\(\//.test(llmsIndex()));
   });
 });
