@@ -3,7 +3,15 @@
 
 export type Link = { label: string; href: string };
 
-export type Image = { src: string; alt: string; width: number; height: number; caption?: string };
+export type Image = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption?: string;
+  /** Moving version, served as it is; `src` stays the still for visitors who prefer reduced motion. */
+  animation?: { src: string; width: number; height: number };
+};
 
 export type Code = {
   /** Shown above the block, e.g. the file it comes from. */
@@ -105,7 +113,7 @@ export const profile = {
   intro: [
     'I build web systems end to end: Postgres schemas, APIs, interfaces, background jobs, CI and deploys.',
     'At TeenCare I work on the platform that recruits, schedules and pays its mentors, in production: job queues in Postgres, versioned pay rules, role-based access and Google Meet integration.',
-    'Outside work I like problems that need a real algorithm: graph search over a history database, zero-knowledge proofs for wallet recovery, worlds and languages generated from a seed.',
+    'Outside work I like problems that need a real algorithm: zero-knowledge proofs for wallet recovery, worlds and languages generated from a seed. I also build tools for working with AI coding agents.',
   ],
   status: 'Open to software engineering roles.',
   email: 'phamhongphuc.present@gmail.com',
@@ -178,7 +186,7 @@ export const projects: Project[] = [
       'Railway',
     ],
     highlights: [
-      'Pay mentors could trust: at launch only 11 of 45 mentors said the portal matched their pay. I turned 1:1 pay, group-class attendance rate and penalties into rule modules, tested against the operations spec.',
+      'Explainable pay: I turned 1:1 pay, group-class attendance rate and penalties into rule modules tested against the operations spec; each session keeps the policy version it was scheduled under, so a new rule never changes old pay.',
       'Recruitment as a 14-state lifecycle with 39 allowed moves, each logged with who made it: ~60% happen automatically, and the median applicant is ready to teach ~10 days after applying.',
       'Notices that arrive once: a Postgres job queue (SKIP LOCKED leases, retries, dead letters) with dedupe keys. Moved the live apps from Neon to Supabase with copy-and-verify scripts and a rollback plan.',
     ],
@@ -944,185 +952,86 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
     },
   },
   {
-    slug: 'su-pha',
+    slug: 'my-agent',
     cover: {
-      id: 'cover-su-pha',
-      alt: 'Two people linked through their nearest common ancestor in a graph.',
+      id: 'cover-my-agent',
+      alt: 'Analyse the code, plan the phases, check the impact of the change; reviewer agents check each result.',
       width: 480,
       height: 210,
       nodes: [
+        { id: 'analyse', label: 'Analyse', sub: 'file:line proof', x: 25, y: 35, w: 122, h: 54 },
+        { id: 'plan', label: 'Plan', sub: '3–7 phases', x: 179, y: 35, w: 122, h: 54 },
+        { id: 'impact', label: 'Impact', sub: 'beyond the diff', x: 333, y: 35, w: 122, h: 54 },
         {
-          id: 'root',
-          label: 'common ancestor',
-          sub: 'source + confidence',
-          x: 155,
-          y: 22,
-          w: 170,
+          id: 'review',
+          label: 'Reviewer agents',
+          sub: 'separate context',
+          x: 149,
+          y: 135,
+          w: 182,
+          h: 52,
+          tone: 'accent',
+        },
+      ],
+      edges: [
+        { from: 'analyse', to: 'plan' },
+        { from: 'plan', to: 'impact' },
+        { from: 'review', to: 'analyse', dashed: true },
+        { from: 'review', to: 'plan', dashed: true },
+        { from: 'review', to: 'impact', dashed: true },
+      ],
+    },
+    title: 'my-agent: skills for Claude Code',
+    tagline:
+      'Agent skills and subagents that analyse a codebase, plan a task and check what a change affects, with evidence.',
+    year: '2026',
+    role: 'Solo',
+    stack: ['Claude Code', 'Agent Skills', 'Markdown', 'Python', 'Node.js'],
+    highlights: [
+      'Findings carry file:line evidence, and a script checks that every citation and quoted snippet really exists in the repo.',
+      'Separate reviewer subagents check reports, plans, flow traces and impact documents in their own context.',
+      'One installer symlinks skills into Claude Code and pulls in what each one depends on.',
+    ],
+    links: [{ label: 'Source', href: `${GH}/my-agent` }],
+  },
+  {
+    slug: 'ai-manager',
+    cover: {
+      id: 'cover-ai-manager',
+      alt: 'The interface sends only ids to the main process, which checks the path before touching local files.',
+      width: 480,
+      height: 210,
+      nodes: [
+        { id: 'ui', label: 'Interface', sub: 'sandboxed', x: 18, y: 78, w: 122, h: 54 },
+        {
+          id: 'main',
+          label: 'Path check',
+          sub: 'allowed folders',
+          x: 179,
+          y: 78,
+          w: 122,
           h: 54,
           tone: 'accent',
         },
-        { id: 'a1', label: 'parent', x: 70, y: 105, w: 110, h: 34 },
-        { id: 'b1', label: 'parent', x: 300, y: 105, w: 110, h: 34 },
-        { id: 'a', label: 'person A', x: 25, y: 165, w: 120, h: 34 },
-        { id: 'b', label: 'person B', x: 335, y: 165, w: 120, h: 34 },
+        { id: 'files', label: 'Local files', sub: 'Claude · Codex', x: 340, y: 78, w: 122, h: 54 },
       ],
       edges: [
-        { from: 'root', to: 'a1' },
-        { from: 'root', to: 'b1' },
-        { from: 'a1', to: 'a' },
-        { from: 'b1', to: 'b' },
-        { from: 'a', to: 'b', dashed: true, both: true, label: 'how related?' },
+        { from: 'ui', to: 'main', label: 'ids', labelAt: [160, 90] },
+        { from: 'main', to: 'files' },
       ],
     },
-    title: 'Sử Phả: a knowledge graph of history',
-    ogTitle: 'A knowledge graph of history',
+    title: 'AI Manager',
     tagline:
-      'People, dynasties and events as a sourced graph: who descends from whom, who succeeded whom, and how sure we are.',
+      'A desktop app for browsing and managing the local data of Claude Code and Codex, without sending anything off the machine.',
     year: '2026',
-    role: 'Solo: design, data model, API, web, admin, CI/CD',
-    stack: [
-      'TypeScript',
-      'PostgreSQL',
-      'Drizzle',
-      'Express',
-      'Next.js',
-      'React',
-      'Vite',
-      'React Flow',
-      'Docker',
-      'GitHub Actions',
-    ],
+    role: 'Solo',
+    stack: ['Electron', 'React', 'TypeScript', 'Vite', 'Vitest'],
     highlights: [
-      'Every fact carries a source and a confidence level; when sources disagree, both are shown.',
-      'Kinship inference and a bounded shortest-paths search between any two people, written as pure functions with golden tests.',
-      'pnpm monorepo of API, public site and admin app; CI runs 230 tests against a real Postgres and builds three Docker images.',
+      'View, rename, export and delete Claude Code conversations, with a warning before one is auto-deleted; Codex data is read-only.',
+      'One function decides which paths may be touched: only folders the user chose, symlinks resolved, login files never read.',
+      'The interface sends ids, never paths; deletes go to the Trash, secrets are masked and the app makes no network requests.',
     ],
-    links: [{ label: 'Source', href: `${GH}/lineagraph` }],
-    caseStudy: {
-      summary:
-        'History is usually taught as a timeline, which hides the structure that explains it: families, successions, alliances. Sử Phả stores history as a graph instead, and treats uncertainty as data: each relationship has a source, a confidence level and, where historians disagree, a note saying so.',
-      metrics: [
-        { value: '3 + 2', label: 'apps and shared packages' },
-        { value: '230', label: 'tests, run in CI on a real Postgres' },
-        { value: '10', label: 'additive migrations' },
-        { value: '3', label: 'Postgres schemas: kg, history, learning' },
-      ],
-      sections: [
-        {
-          heading: 'The problem',
-          body: [
-            'Questions like "how is this king related to that one?" or "who ruled between these two dates?" are hard to answer from books, because the answer is spread over many pages and the sources do not always agree. Dates are often approximate ("around 1010", "before 1225") and people go by several names: a birth name, a temple name, a posthumous name, a reign name.',
-            'I wanted a site where you can walk along those relationships, see where each fact comes from, and never be shown a guess as if it were certain.',
-          ],
-        },
-        {
-          heading: 'Architecture',
-          body: [
-            'A pnpm monorepo with three deployable apps and two shared packages. The core package owns the schema, the migrations and the graph algorithms, so the API, the public site and the admin app all use the same rules.',
-          ],
-          flow: [
-            { title: 'web · admin', detail: 'Next.js public site, Vite + React editor' },
-            { title: 'api', detail: 'Express: auth, rate limits, validation' },
-            { title: 'core', detail: 'schema, services, graph algorithms' },
-            { title: 'PostgreSQL', detail: 'kg · history · learning' },
-          ],
-          pre: `apps/
-  api/     Express REST API: public reads, admin-only writes
-  web/     Next.js public site: people, polities, events,
-           timelines, graphs, "how are A and B related?"
-  admin/   Vite + React admin for editing the data
-packages/
-  core/    Drizzle schema, migrations, services, graph algorithms
-  ui/      design tokens and graph components (no Next or Vite)`,
-        },
-        {
-          heading: 'Data model',
-          body: [
-            'The database has three Postgres schemas with separate jobs. kg is the domain-free core: identity, names, sources, citations, fuzzy dates and relations. history holds what only history needs: people, polities, tenures, places, events. learning (designed, not built yet) only references kg node ids.',
-          ],
-          points: [
-            'One supertype table (kg.node) plus a table per kind sharing its primary key, so names, sources and citations are written once while domain rules stay real foreign keys and CHECK constraints.',
-            'Registry tables instead of Postgres ENUMs: a new relationship type, name kind or calendar is an INSERT, not a migration.',
-            'Relationship types know their inverse and whether they are symmetric, so only one direction is stored; is_acyclic types are checked for cycles with a recursive CTE.',
-            'Dates are ranges with a precision, not single days, so "around 1010" and "before 1225" are stored as what they are.',
-            'No hard deletes: duplicates are merged with a redirect, because old ids may already be linked from elsewhere.',
-            'Migrations are additive only (expand, migrate, contract), and CI applies all of them to an empty database on every push.',
-          ],
-        },
-        {
-          heading: 'Finding how two people are related',
-          body: [
-            'The "how are A and B related?" page lists the cheapest chains of relationships between two nodes. A family or political relation costs 1 and holding an office costs 2, so a chain through a shared throne ranks below a chain through a shared parent. Around a hub, such as a king with dozens of relatives, a naive depth-first search explodes, so the search is pruned with exact distances.',
-          ],
-          points: [
-            'First, a bucketed Dijkstra (Dial’s algorithm, since costs are small integers) computes the true remaining cost from every node to the target, within the cost limit.',
-            'Then a depth-first search walks simple paths from the source and cuts any branch whose cost so far plus the remaining cost exceeds the budget: the bound is exact, so no branch that could still finish is cut.',
-            'The budget starts at the cheapest possible chain and rises one step at a time, like IDA*, so short chains come first and long detours are never enumerated. A visit cap marks the result as truncated instead of hanging.',
-          ],
-          code: {
-            caption: 'packages/core/src/relations/pathfinder.ts (excerpt)',
-            href: `${GH}/lineagraph/blob/main/packages/core/src/relations/pathfinder.ts`,
-            code: `/** Cheapest cost from every node to \`targetId\` (only nodes within \`maxCost\`), by bucketed Dijkstra. */
-function costsTo(adjacency, targetId, maxCost, includeDisputed) {
-  const dist = new Map([[targetId, 0]]);
-  const buckets = Array.from({ length: maxCost + 1 }, () => []);
-  buckets[0].push(targetId);
-  for (let c = 0; c <= maxCost; c++) {
-    for (const id of buckets[c]) {
-      if (dist.get(id) !== c) continue;
-      for (const step of adjacency.get(id) ?? []) {
-        if (step.disputed && !includeDisputed) continue;
-        const next = c + step.cost;
-        if (next > maxCost || next >= (dist.get(step.toId) ?? Infinity)) continue;
-        dist.set(step.toId, next);
-        buckets[next].push(step.toId);
-      }
-    }
-  }
-  return dist;
-}`,
-          },
-        },
-        {
-          heading: 'Naming the relationship',
-          points: [
-            'Kinship: finds the nearest common ancestor and how many generations each person is below it, then names the relationship. It knows the Vietnamese terms (paternal and maternal sides, older and younger uncles and aunts) and falls back to neutral terms for families outside Vietnamese culture, where a Vietnamese word would claim a distinction that family’s language does not make.',
-            'Family-tree layout: places people by generation and routes the connecting lines so that no line crosses another person’s box and unrelated lines do not overlap.',
-            'Both are pure functions with golden tests, so they can be checked without a database.',
-          ],
-        },
-        {
-          heading: 'Running it in production',
-          points: [
-            'CI on every push: lint, format, type check, WCAG colour contrast in light and dark themes, migrate and seed a real Postgres, tests, build, dependency audit, and a build of each Docker image.',
-            'Railway deploys main only after CI passes.',
-            'Admin sessions expire after 30 minutes and can be revoked; logins are rate-limited per address and per account; expensive endpoints have their own limits.',
-            'The app refuses to start in production without complete configuration; /health checks the database; shutdown is graceful; logs are JSON with a request id.',
-            'Backup and restore scripts, an operations runbook, and a smoke-test script for a fresh deploy.',
-          ],
-        },
-      ],
-      tradeOffs: [
-        {
-          decision: 'One generic relation table instead of a table per relationship',
-          why: 'The first version had dedicated parentage and marriage tables. Adding teachers, rivals or regents would have meant a new table and new code each time, so a migration moved everything into kg.relation.',
-          gain: 'A new relationship type is data, added from the admin app',
-          cost: 'Rules a dedicated table would enforce (no cycles in parentage) move into service code and a recursive CTE',
-        },
-        {
-          decision: 'Graph algorithms in TypeScript, not SQL',
-          why: 'Kinship naming and path ranking have many edge cases; they need tests that are fast and readable.',
-          gain: 'Golden tests without a database; the same code runs in the API and in tests',
-          cost: 'The relevant subgraph is loaded into memory first, so searches are bounded by cost and by a visit cap',
-        },
-      ],
-      status: {
-        heading: 'Status',
-        body: [
-          'Working: the public site, the admin app and the API, with sources and confidence on every fact. Next: a review queue for submitted data, spaced-repetition learning on top of the graph, bulk import from Wikidata, images and maps.',
-        ],
-      },
-    },
+    links: [{ label: 'Source', href: `${GH}/ai-manager` }],
   },
   {
     slug: 'recovery-wallet',
@@ -1259,11 +1168,13 @@ function costsTo(adjacency, targetId, maxCost, includeDisputed) {
       { label: 'Source', href: `${GH}/fantasy-world` },
     ],
     image: {
-      src: '/work/fantasy-world.jpg',
-      alt: 'A generated world map in the political view: ten nations in different colours, with rivers, capitals and a legend.',
+      src: '/work/fantasy-world-v2.jpg',
+      alt: 'A generated world drawn as an old paper map, with nations in different colours, their names, rivers and mountains. Over its history nations appear and their borders spread.',
       width: 1440,
       height: 900,
-      caption: 'The political view of the world for the seed "portfolio".',
+      caption:
+        'The political view of the world for the seed "portfolio", whose history runs from year 0 to 1000.',
+      animation: { src: '/work/fantasy-history.webp', width: 960, height: 420 },
     },
     caseStudy: {
       summary:
@@ -1372,12 +1283,12 @@ while (heap.size > 0) {
     ],
     links: [{ label: 'Play', href: 'https://decipher.peter-present.xyz/' }],
     image: {
-      src: '/work/decipher.jpg',
-      alt: 'The day’s stone: sentences in an invented language with English translations underneath.',
+      src: '/work/decipher-v2.jpg',
+      alt: 'The day’s inscription: sentences in an invented script with English translations underneath.',
       width: 1440,
       height: 900,
       caption:
-        'Minimal pairs on the stone: sentences 1, 3 and 6 differ in one place each, which reveals the plural and the negation.',
+        'A minimal pair on the inscription: sentences 2 and 3 differ only in the verb, which reveals the words for “chases” and “bites”.',
     },
     caseStudy: {
       summary:
@@ -1488,11 +1399,6 @@ export const otherWork: (Link & { note: string })[] = [
     label: 'Science',
     href: `${GH}/science`,
     note: 'Interactive chemistry, physics and biology; data pipeline from PubChem',
-  },
-  {
-    label: 'my-agent',
-    href: `${GH}/my-agent`,
-    note: 'Claude Code agents that analyse a codebase with file:line evidence and plan work',
   },
   {
     label: 'react-hook-utils',

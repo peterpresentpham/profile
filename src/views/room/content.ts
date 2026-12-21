@@ -51,7 +51,8 @@ export const makeSpots = () => ({
     <div class="eyebrow">Workbench</div><h2 id="ptitle">What I build with day to day</h2>
     <div class="row">
       <a href="https://github.com/peterpresentpham/profile" target="_blank" rel="noopener noreferrer"><span>This profile site</span><span>Next · React · Tailwind</span></a>
-      <a href="https://github.com/peterpresentpham/lineagraph" target="_blank" rel="noopener noreferrer"><span>Sử Phả, a knowledge graph of history</span><span>Postgres · Express · Next.js</span></a>
+      <a href="https://github.com/peterpresentpham/ai-manager" target="_blank" rel="noopener noreferrer"><span>AI Manager, a desktop app for AI tool data</span><span>Electron · React</span></a>
+      <a href="https://github.com/peterpresentpham/my-agent" target="_blank" rel="noopener noreferrer"><span>my-agent, skills for Claude Code</span><span>Markdown · Python</span></a>
       <a href="https://www.npmjs.com/package/@peter-present/react-hook-utils" target="_blank" rel="noopener noreferrer"><span>react-hook-utils</span><span>npm package</span></a>
     </div>
     <h3>What I reach for</h3>

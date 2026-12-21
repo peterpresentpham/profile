@@ -204,18 +204,48 @@ export function CodeBlock({ c }: { c: Code }) {
   );
 }
 
+/** An image that moves when it has an animation and the visitor has not asked for reduced motion. */
+export function Picture({
+  img,
+  priority,
+  className,
+}: {
+  img: ImageData;
+  priority?: boolean;
+  className?: string;
+}) {
+  const { animation } = img;
+  const still = (
+    <Image
+      src={img.src}
+      alt={img.alt}
+      width={img.width}
+      height={img.height}
+      // `priority` would preload the still even when the animation is the one shown.
+      priority={priority && !animation}
+      loading={priority && animation ? 'eager' : undefined}
+      sizes="(min-width: 768px) 720px, 100vw"
+      className={className}
+    />
+  );
+  if (!animation) return still;
+  return (
+    <picture>
+      <source
+        media="(prefers-reduced-motion: no-preference)"
+        srcSet={animation.src}
+        width={animation.width}
+        height={animation.height}
+      />
+      {still}
+    </picture>
+  );
+}
+
 export function Figure({ img, priority }: { img: ImageData; priority?: boolean }) {
   return (
     <figure>
-      <Image
-        src={img.src}
-        alt={img.alt}
-        width={img.width}
-        height={img.height}
-        priority={priority}
-        sizes="(min-width: 768px) 720px, 100vw"
-        className="border-pf-line rounded-lg border"
-      />
+      <Picture img={img} priority={priority} className="border-pf-line rounded-lg border" />
       {img.caption && (
         <figcaption className="text-pf-muted mt-2 font-mono text-xs">{img.caption}</figcaption>
       )}
@@ -253,7 +283,7 @@ function attach(b: Box, p: Pt, gap = 0): Pt {
 
 const TONE = {
   accent: { box: 'stroke-pf-accent', label: 'fill-pf-accent', dash: undefined },
-  muted: { box: 'stroke-pf-line', label: 'fill-pf-muted', dash: '4 4' },
+  muted: { box: 'stroke-pf-muted/50', label: 'fill-pf-muted', dash: '4 4' },
   default: { box: 'stroke-pf-muted/60', label: 'fill-pf-text', dash: undefined },
 };
 

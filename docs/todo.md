@@ -24,18 +24,14 @@
   enum, worker stages) and the company architecture notes (`my-stuff/personal-docs/teencare/architecture-overview.md`).
   The "company platform" box is drawn as a black box on purpose: I did not build it. No product screenshots: they would
   show internal UI and mentor data; add one only with TeenCare's OK and blurred data.
-- **Sử Phả demo and screenshot.** The case study links only to the source and has no picture; add the deployed site to its
-  `links` and a screenshot of the graph or family tree (`image`) once it is public. Before featuring the repo: remove the
-  local path in its `docs/README.md` (line 47), and fix its README, which says the code is private and unlicensed although
-  the repo is public.
 - **Decipher source.** The repo is private, so the case study has no "View source" link. Make it public or leave it.
 - **NestJS backend.** `github.com/peterpresentpham/nestjs-project` is private or gone, so it was removed from the
   portfolio and from the room's computer drawer. Bring it back if the repo is made public.
-- **Screenshots** in `public/work/` were taken from the live sites on 2026-12-02 (Fantasy World with seed `portfolio`).
+- **Screenshots** in `public/work/` were taken from the live sites on 2026-12-21 (Fantasy World with seed `portfolio`).
   Retake them when the sites change.
 - **Recovery wallet numbers** come from chapter 5 of the thesis (`experiment-web`, `MasterThesisView/chapter5/code.ts`).
 - **Social images** are drawn by `app/og/[slug]/route.tsx`; its font has Latin letters only, so a title with Vietnamese
-  diacritics needs `ogTitle` (see Sử Phả).
+  diacritics needs `ogTitle`.
 
 ## Content
 

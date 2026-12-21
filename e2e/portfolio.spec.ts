@@ -28,10 +28,10 @@ test('home does not scroll sideways on a phone', async ({ page }) => {
 });
 
 test('a case study has its own canonical and title', async ({ page }) => {
-  await page.goto('/work/su-pha');
-  await expect(page.locator('h1')).toContainText('Sử Phả');
+  await page.goto('/work/recovery-wallet');
+  await expect(page.locator('h1')).toContainText('Wallet recovery');
   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(
-    `${ORIGIN}/work/su-pha`
+    `${ORIGIN}/work/recovery-wallet`
   );
   await expect(page).toHaveTitle(/Peter Present/);
 });

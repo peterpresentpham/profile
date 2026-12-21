@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { notFound } from 'next/navigation';
 import { caseStudies, profile } from 'src/content/portfolio';
+import { accentOf, PAGE as C } from 'src/views/portfolio/theme';
 
 // Social images for the portfolio: /og/home and /og/<case study>. Drawn once at build time.
 export const dynamic = 'force-static';
@@ -10,15 +11,7 @@ export function generateStaticParams() {
   return [{ slug: 'home' }, ...caseStudies.map((p) => ({ slug: p.slug }))];
 }
 
-const C = {
-  bg: '#0b0c0f',
-  line: '#262a32',
-  text: '#e7e9ee',
-  muted: '#9aa1ad',
-  accent: '#6ee7b7',
-};
-
-function card(eyebrow: string, title: string, sub: string, tags: string[]) {
+function card(eyebrow: string, title: string, sub: string, tags: string[], accent = C.accent) {
   return (
     <div
       style={{
@@ -30,12 +23,12 @@ function card(eyebrow: string, title: string, sub: string, tags: string[]) {
         background: C.bg,
         color: C.text,
         padding: '64px 72px',
-        borderTop: `8px solid ${C.accent}`,
+        borderTop: `8px solid ${accent}`,
       }}
     >
       <div style={{ display: 'flex', fontSize: 28, color: C.muted }}>
-        <span style={{ color: C.accent }}>~/</span>peter-present
-        <span style={{ marginLeft: 24, color: C.accent }}>{eyebrow}</span>
+        <span style={{ color: accent }}>~/</span>peter-present
+        <span style={{ marginLeft: 24, color: accent }}>{eyebrow}</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.1, letterSpacing: -1 }}>
@@ -80,5 +73,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     );
   const p = caseStudies.find((c) => c.slug === slug);
   if (!p) notFound();
-  return new ImageResponse(card('# case study', p.ogTitle ?? p.title, p.tagline, p.stack), size);
+  return new ImageResponse(
+    card('# case study', p.ogTitle ?? p.title, p.tagline, p.stack, accentOf(p.slug)),
+    size
+  );
 }

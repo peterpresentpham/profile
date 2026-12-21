@@ -29,7 +29,7 @@ test('crawlers get real text without running scripts', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(page.locator('h1')).toContainText('Peter Present');
+  await expect(page.locator('h1')).toContainText('Phạm Hồng Phúc');
   expect(await page.locator('h2').count()).toBeGreaterThan(0);
   expect(
     await page.locator('a[href^="https://github.com/peterpresentpham"]').count()

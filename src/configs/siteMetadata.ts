@@ -3,20 +3,20 @@ import { IMAGES } from './images';
 export const siteMetadata = {
   title: 'Peter Present — Software Engineer',
   description:
-    'Peter Present is a full-stack software engineer. Case studies: a sourced knowledge graph of history on Postgres, private wallet recovery with zero-knowledge proofs, procedural worlds.',
+    'Peter Present is a full-stack software engineer. Case studies: a mentor platform on Postgres, private wallet recovery with zero-knowledge proofs, procedural worlds.',
   url: 'https://peter-present.xyz/',
   // the same address without the trailing slash, which is how Next.js writes the canonical and og:url tags
   origin: 'https://peter-present.xyz',
   siteName: 'Peter Present',
   // bump when the content changes in a way worth telling crawlers about (used as the sitemap's lastModified)
-  updated: '2026-12-02',
+  updated: '2026-12-21',
   twitterHandle: '@PhamHon08928762',
   keywords: [
     'software engineer',
     'full stack',
     'TypeScript',
     'PostgreSQL',
-    'knowledge graph',
+    'developer tools',
     'ERC-4337',
     'zero-knowledge',
     'procedural generation',

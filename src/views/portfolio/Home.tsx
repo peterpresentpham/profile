@@ -1,9 +1,9 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { otherWork, profile, projects, skills, writing, type Project } from 'src/content/portfolio';
 import styles from './ProjectCard.module.css';
 import ProjectCardList from './ProjectCardList';
-import { A, Diagram, SectionHeading, Shell, Tags } from './parts';
+import { accentStyle } from './theme';
+import { A, Diagram, Picture, SectionHeading, Shell, Tags } from './parts';
 
 const contactLinks = [
   { label: 'Email', href: `mailto:${profile.email}` },
@@ -15,16 +15,13 @@ function ProjectCard({ p, n }: { p: Project; n: number }) {
   const caseStudy = p.caseStudy ? `/work/${p.slug}` : null;
   return (
     <article
-      className={`group border-pf-line bg-pf-surface hover:border-pf-accent/50 focus-within:border-pf-accent/50 relative overflow-hidden rounded-lg border motion-safe:transition-colors ${styles.frame}`}
+      style={accentStyle(p.slug)}
+      className={`group border-pf-line border-t-pf-accent bg-pf-surface hover:border-pf-accent/50 focus-within:border-pf-accent/50 relative overflow-hidden rounded-lg border border-t-[3px] motion-safe:transition-colors ${styles.frame}`}
     >
       {p.cover && <Diagram d={p.cover} cover />}
       {p.image && (
-        <Image
-          src={p.image.src}
-          alt={p.image.alt}
-          width={p.image.width}
-          height={p.image.height}
-          sizes="(min-width: 768px) 720px, 100vw"
+        <Picture
+          img={p.image}
           className="border-pf-line aspect-[16/7] w-full border-b object-cover object-top"
         />
       )}

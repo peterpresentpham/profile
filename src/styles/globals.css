@@ -4,15 +4,17 @@
   --color-black-50: #0a0118;
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
-
-  /* portfolio (the home page and /work); the room at /legacy has its own palette in room.css */
-  --color-pf-bg: #0b0c0f;
-  --color-pf-surface: #121419;
-  --color-pf-line: #262a32;
-  --color-pf-text: #e7e9ee;
-  --color-pf-muted: #9aa1ad;
-  --color-pf-accent: #6ee7b7;
-  --color-pf-warn: #f0b36b;
+}
+/* portfolio (the home page and /work); the room at /legacy has its own palette in room.css. Not `inline`: the
+   utilities must read the variable, so a project can re-point the accent (see src/views/portfolio/theme.ts). */
+@theme {
+  --color-pf-bg: #faf6ef;
+  --color-pf-surface: #fffdf9;
+  --color-pf-line: #e4dac8;
+  --color-pf-text: #211d17;
+  --color-pf-muted: #655d50;
+  --color-pf-accent: #0f7a55;
+  --color-pf-warn: #9a5b00;
 }
 @layer base {
   body {
