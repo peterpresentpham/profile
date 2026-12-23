@@ -11,21 +11,24 @@ const contactLinks = [
   { label: 'LinkedIn', href: profile.links.linkedin },
 ];
 
+// Featured projects first, full width; the rest follow two to a row.
+const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+
 function ProjectCard({ p, n }: { p: Project; n: number }) {
   const caseStudy = p.caseStudy ? `/work/${p.slug}` : null;
   return (
     <article
       style={accentStyle(p.slug)}
-      className={`group border-pf-line border-t-pf-accent bg-pf-surface hover:border-pf-accent/50 focus-within:border-pf-accent/50 relative overflow-hidden rounded-lg border border-t-[3px] motion-safe:transition-colors ${styles.frame}`}
+      className={`group border-pf-line border-t-pf-accent bg-pf-surface hover:border-pf-accent/50 focus-within:border-pf-accent/50 relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-t-[3px] motion-safe:transition-colors ${p.featured ? 'sm:col-span-2' : ''} ${styles.frame}`}
     >
-      {p.cover && <Diagram d={p.cover} cover />}
+      {!p.image && p.cover && <Diagram d={p.cover} cover />}
       {p.image && (
         <Picture
           img={p.image}
           className="border-pf-line aspect-[16/7] w-full border-b object-cover object-top"
         />
       )}
-      <div className="p-6">
+      <div className={`flex grow flex-col ${p.featured ? 'p-6' : 'p-5'}`}>
         <div className="text-pf-muted mb-3 flex items-baseline justify-between gap-4 font-mono text-xs">
           <span>{String(n).padStart(2, '0')}</span>
           {p.year && <span>{p.year}</span>}
@@ -54,7 +57,7 @@ function ProjectCard({ p, n }: { p: Project; n: number }) {
             </li>
           ))}
         </ul>
-        <div className="mt-5">
+        <div className="mt-auto pt-5">
           <Tags items={p.stack} />
         </div>
         {(caseStudy || p.links.length > 0) && (
@@ -151,7 +154,7 @@ export default function Home() {
       <section aria-labelledby="work" className="mb-24">
         <SectionHeading id="work">Selected work</SectionHeading>
         <ProjectCardList>
-          {projects.map((p, i) => (
+          {ordered.map((p, i) => (
             <ProjectCard key={p.slug} p={p} n={i + 1} />
           ))}
         </ProjectCardList>

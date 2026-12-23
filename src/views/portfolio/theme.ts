@@ -7,6 +7,7 @@ const ACCENTS: Record<string, string> = {
   'ai-manager': '#1662b0',
   'recovery-wallet': '#9a5b00',
   'fantasy-world': '#b0306a',
+  'cloud-bay': '#0b6f86',
   decipher: '#b4441c',
 };
 

@@ -29,6 +29,8 @@
   portfolio and from the room's computer drawer. Bring it back if the repo is made public.
 - **Screenshots** in `public/work/` were taken from the live sites on 2026-12-21 (Fantasy World with seed `portfolio`).
   Retake them when the sites change.
+  `cloud-bay.webp` (2026-12-23) joins two photos from the `townscaper` repo, `artifacts/gioi-thieu/anh/01-binh-minh.jpg` and
+  `15-ngan-ha.jpg`, cropped to the town.
 - **Recovery wallet numbers** come from chapter 5 of the thesis (`experiment-web`, `MasterThesisView/chapter5/code.ts`).
 - **Social images** are drawn by `app/og/[slug]/route.tsx`; its font has Latin letters only, so a title with Vietnamese
   diacritics needs `ogTitle`.

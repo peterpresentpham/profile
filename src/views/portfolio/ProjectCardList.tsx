@@ -100,7 +100,7 @@ export default function ProjectCardList({ children }: { children: ReactNode }) {
   return (
     <div
       ref={listRef}
-      className="space-y-6"
+      className="grid gap-6 sm:grid-cols-2"
       style={{ '--spotlight-radius': `${spotlightRadius}px` } as CSSProperties}
     >
       {children}

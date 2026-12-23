@@ -305,9 +305,7 @@ export function Diagram({ d, cover }: { d: DiagramData; cover?: boolean }) {
           viewBox={`0 0 ${d.width} ${d.height}`}
           role="img"
           aria-label={d.alt}
-          className={
-            cover ? 'aspect-[16/7] w-full font-sans' : 'h-auto w-full min-w-[620px] font-sans'
-          }
+          className={cover ? 'h-auto w-full font-sans' : 'h-auto w-full min-w-[620px] font-sans'}
         >
           <defs>
             <marker

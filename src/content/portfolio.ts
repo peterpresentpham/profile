@@ -89,12 +89,14 @@ export type Project = {
   year?: string;
   role: string;
   stack: string[];
-  /** Three short lines for the card on the home page: what makes it worth a look. */
+  /** Full-width card on the home page; the others share a two-column grid. */
+  featured?: boolean;
+  /** Two or three short lines for the home card; the detail belongs in the case study. */
   highlights: string[];
   links: Link[];
   /** Shown on the home card and at the top of the case study. */
   image?: Image;
-  /** A small drawing for the top of the home card, for projects with no screenshot. 16:7. */
+  /** A small drawing for the top of the home card, used until the project has an `image`. */
   cover?: Diagram;
   /** Present only for projects with a full case study page at /work/[slug]. */
   caseStudy?: {
@@ -131,6 +133,7 @@ export const projects: Project[] = [
     // Numbers come from the production database, git history and the design lead's public
     // case study; see docs/todo.md.
     slug: 'teencare',
+    featured: true,
     cover: {
       id: 'cover-teencare',
       alt: 'Recruiting, scheduling and pay, all running on one Postgres with job queues.',
@@ -186,9 +189,9 @@ export const projects: Project[] = [
       'Railway',
     ],
     highlights: [
-      'Explainable pay: I turned 1:1 pay, group-class attendance rate and penalties into rule modules tested against the operations spec; each session keeps the policy version it was scheduled under, so a new rule never changes old pay.',
-      'Recruitment as a 14-state lifecycle with 39 allowed moves, each logged with who made it: ~60% happen automatically, and the median applicant is ready to teach ~10 days after applying.',
-      'Notices that arrive once: a Postgres job queue (SKIP LOCKED leases, retries, dead letters) with dedupe keys. Moved the live apps from Neon to Supabase with copy-and-verify scripts and a rollback plan.',
+      'Pay rules are versioned: a new rule never changes old pay.',
+      '14-state recruitment lifecycle: ~60% of moves are automatic, ~10 days from applying to ready to teach (median).',
+      'Job queues in Postgres, with retries and dead letters, instead of a message broker.',
     ],
     links: [],
     caseStudy: {
@@ -988,9 +991,8 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
     role: 'Solo',
     stack: ['Claude Code', 'Agent Skills', 'Markdown', 'Python', 'Node.js'],
     highlights: [
-      'Findings carry file:line evidence, and a script checks that every citation and quoted snippet really exists in the repo.',
-      'Separate reviewer subagents check reports, plans, flow traces and impact documents in their own context.',
-      'One installer symlinks skills into Claude Code and pulls in what each one depends on.',
+      'A script checks that every file:line citation really exists in the repo.',
+      'Reviewer subagents check each result in their own context.',
     ],
     links: [{ label: 'Source', href: `${GH}/my-agent` }],
   },
@@ -1027,26 +1029,26 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
     role: 'Solo',
     stack: ['Electron', 'React', 'TypeScript', 'Vite', 'Vitest'],
     highlights: [
-      'View, rename, export and delete Claude Code conversations, with a warning before one is auto-deleted; Codex data is read-only.',
-      'One function decides which paths may be touched: only folders the user chose, symlinks resolved, login files never read.',
-      'The interface sends ids, never paths; deletes go to the Trash, secrets are masked and the app makes no network requests.',
+      'View, rename, export and delete Claude Code conversations; Codex data is read-only.',
+      'No network requests; deletes go to the Trash and secrets are masked.',
     ],
     links: [{ label: 'Source', href: `${GH}/ai-manager` }],
   },
   {
     slug: 'recovery-wallet',
+    featured: true,
     cover: {
       id: 'cover-recovery-wallet',
       alt: 'A guardian produces a zero-knowledge proof, which the wallet contract checks against stored hashes.',
       width: 480,
-      height: 210,
+      height: 134,
       nodes: [
         {
           id: 'guardian',
           label: 'Guardian',
           sub: 'stays private',
           x: 18,
-          y: 78,
+          y: 40,
           w: 122,
           h: 54,
           tone: 'muted',
@@ -1056,12 +1058,12 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
           label: 'zk-SNARK',
           sub: '~2 s to prove',
           x: 179,
-          y: 78,
+          y: 40,
           w: 122,
           h: 54,
           tone: 'accent',
         },
-        { id: 'wallet', label: 'Wallet', sub: 'stores hashes', x: 340, y: 78, w: 122, h: 54 },
+        { id: 'wallet', label: 'Wallet', sub: 'stores hashes', x: 340, y: 40, w: 122, h: 54 },
       ],
       edges: [
         { from: 'guardian', to: 'proof' },
@@ -1074,9 +1076,8 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
     role: 'Solo: research, circuit, contracts, bundler, wallet UI',
     stack: ['Solidity', 'ERC-4337', 'Circom', 'snarkjs', 'Poseidon', 'BabyJubJub', 'wagmi'],
     highlights: [
-      'The wallet stores only Poseidon hashes of its guardians; each guardian proves with a zk-SNARK that they hold one of them.',
-      '19,311-constraint circuit: about 2 s to prove on a laptop, about 272k gas to verify on-chain.',
-      'Contracts, a bundler and a wallet UI, measured on a local chain and on BSC testnet.',
+      'Only hashes of the guardians are stored; each one approves with a zk-SNARK.',
+      'About 2 s to prove on a laptop, about 272k gas to verify on-chain.',
     ],
     links: [
       { label: 'Thesis', href: 'https://experiment.peter-present.xyz/blog/master-thesis' },
@@ -1153,22 +1154,22 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
   },
   {
     slug: 'fantasy-world',
+    featured: true,
     title: 'Fantasy World',
     tagline:
       'A procedural world-map generator in the browser: plates, terrain, climate, rivers, peoples and nations from a single seed.',
     role: 'Solo',
     stack: ['TypeScript', 'Next.js', 'd3-delaunay', 'Web Workers', 'Three.js', 'Zustand'],
     highlights: [
-      'Deterministic: the same seed and settings always produce the same world, guarded by tests.',
-      'A five-stage pipeline: Voronoi mesh, plate tectonics and erosion, climate and rivers, population, nations.',
-      'Runs in a Web Worker with a stage cache; 2D, isometric and 3D views.',
+      'Same seed, same world: guarded by tests.',
+      'Plate tectonics, erosion, climate, rivers, population and nations, computed in a Web Worker.',
     ],
     links: [
       { label: 'Live', href: 'https://fantasy.peter-present.xyz/' },
       { label: 'Source', href: `${GH}/fantasy-world` },
     ],
     image: {
-      src: '/work/fantasy-world-v2.jpg',
+      src: '/work/fantasy-world-v2.webp',
       alt: 'A generated world drawn as an old paper map, with nations in different colours, their names, rivers and mountains. Over its history nations appear and their borders spread.',
       width: 1440,
       height: 900,
@@ -1270,6 +1271,31 @@ while (heap.size > 0) {
     },
   },
   {
+    // Home card only, no case study yet. Every claim below comes from the repo's README and package.json.
+    slug: 'cloud-bay',
+    title: 'Vịnh Mây (Cloud Bay)',
+    ogTitle: 'Vinh May (Cloud Bay)',
+    tagline:
+      'A browser game about building a small seaside town: click to stack houses, and roofs, doors, bridges and supports arrange themselves.',
+    year: '2026',
+    role: 'Solo',
+    stack: ['TypeScript', 'Three.js', 'WebGL 2', 'Vite', 'Web Audio'],
+    highlights: [
+      'Inspired by Townscaper, on the same kind of organic, curving grid.',
+      'A full day every ten minutes, changing weather, and sound made in code.',
+    ],
+    links: [
+      { label: 'Play', href: 'https://cloudbay.peter-present.xyz/' },
+      { label: 'Source', href: `${GH}/townscaper` },
+    ],
+    image: {
+      src: '/work/cloud-bay.webp',
+      alt: 'Two views of a colourful town standing in the sea: at sunrise with a train alongside, and at night with lit windows under the Milky Way.',
+      width: 1440,
+      height: 630,
+    },
+  },
+  {
     slug: 'decipher',
     title: 'Decipher',
     tagline:
@@ -1277,13 +1303,12 @@ while (heap.size > 0) {
     role: 'Solo',
     stack: ['TypeScript', 'React', 'Vite', 'Web Audio', 'Playwright'],
     highlights: [
-      'Sounds, script, vocabulary and grammar are generated from the date: no backend, and any past day can be replayed.',
-      'The clue sentences are built greedily from minimal pairs, with a solver as the referee.',
-      'A 10,000-seed test sweep checks the generator across scripts, quirks and sentence types.',
+      'Sounds, script, vocabulary and grammar all come from the date, with no backend.',
+      'A 10,000-seed test sweep checks the generator.',
     ],
     links: [{ label: 'Play', href: 'https://decipher.peter-present.xyz/' }],
     image: {
-      src: '/work/decipher-v2.jpg',
+      src: '/work/decipher-v2.webp',
       alt: 'The day’s inscription: sentences in an invented script with English translations underneath.',
       width: 1440,
       height: 900,

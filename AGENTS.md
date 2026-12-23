@@ -7,11 +7,10 @@ Rules for working in this repo. For what the site is and how to run it, see `REA
 
 When rules conflict:
 
-1. The existing architecture of the part you are changing
-2. This document
-3. Your own preference (lowest)
-
-Consistency beats theoretical improvements.
+1. The rules here on Git, tests, the dev server and personal data: existing code never overrides them
+2. The existing architecture and style of the part you are changing
+3. The rest of this document
+4. Your own preference (lowest)
 
 ---
 
@@ -20,8 +19,12 @@ Consistency beats theoretical improvements.
 The site has two independent parts. Do not merge them into shared abstractions.
 
 - **Portfolio** (`/`, `/work/[slug]`, the 404 page, `/og/[slug]` social images): `src/views/portfolio/`, server
-  components only, no client JS. All its text lives in `src/content/portfolio.ts`; the views only lay it out. A
-  project with a `caseStudy` gets its page, its social image and its sitemap entry automatically.
+  components. The one exception is `ProjectCardList.tsx` (the pointer spotlight); ask before adding more client JS.
+  All its text lives in `src/content/portfolio.ts`; the views only lay it out. For a project there:
+  - `caseStudy` gives it a page, a social image and a sitemap entry automatically.
+  - `featured` makes its home card full width; the others share a two-column grid.
+  - `image` replaces the `cover` drawing on the card.
+  - `highlights` also appear in the Markdown for AI agents (`/llms-full.txt`).
 - **The room** (`/legacy`, the previous site): an imperative engine in `src/views/room/`, `src/views/outside/` and
   `src/views/shared/`. Its files are deliberately compact and start with
   `/* eslint-disable */`. Keep their style; do not refactor them into React.
@@ -34,7 +37,7 @@ The site has two independent parts. Do not merge them into shared abstractions.
 
 **Components**
 
-- One primary component per file, one responsibility.
+- One responsibility per file; small helpers may sit next to the component that uses them.
 - Server Components by default; add `'use client'` only for hooks, browser APIs or interactivity.
 
 **Imports**
@@ -47,28 +50,23 @@ The site has two independent parts. Do not merge them into shared abstractions.
 - The room keeps its own CSS, scoped under `.room-root` in `room.css`.
 - Avoid arbitrary values (`w-[37px]`) when a token or utility exists.
 
-**Formatting**
-
-- Run Prettier only on the files you changed. Never run it (or `npm run format`) over `src/views/room/`,
-  `src/views/outside/` or `src/views/shared/`: it rewrites thousands of lines of the compact engine code.
-
 **Text and content**
 
 - The site is in English. Comments, JSDoc and TODOs are in English too.
 - Comments explain intent, constraints and non-obvious decisions; do not repeat the code.
 - Every claim on the portfolio must be checkable: numbers and features come from the linked repo, its docs or the
-  thesis, never from guesses. Say where a new number comes from in the commit or in `docs/todo.md`.
+  thesis, never from guesses. Record where a new number comes from in `docs/todo.md`.
 - Personal data: only the email, GitHub and LinkedIn appear on the site. No CV, no work history, no phone number,
   address or photo (decided 2026-12-02; people email for the CV).
+- The TeenCare project is the one deliberate exception to both rules above: a work project with a private repo. Keep it,
+  and read its notes in `docs/todo.md` before changing any of its claims.
 
 ---
 
 ## Changes
 
-Make the smallest change that solves the problem, fits the existing architecture, preserves behaviour and stays easy
-to maintain.
-
-- No module rewrites, large abstractions or architecture changes unless asked.
+- Make the smallest change that solves the problem. No module rewrites, large abstractions or architecture changes
+  unless asked.
 - When a route, a label or visible text that a test looks for changes, update the test in the same change
   (`e2e/` matches room objects by their `aria-label`).
 - When pure logic changes, add or update a test in `tests/`.
@@ -85,7 +83,9 @@ npx eslint --config ./eslint.config.js <changed files>
 npx prettier --check <changed files>
 ```
 
-Report failures as they are; do not claim a check you did not run.
+- Run Prettier only on the files you changed, and never (nor `npm run format`) on `src/views/room/`,
+  `src/views/outside/` or `src/views/shared/`: it rewrites thousands of lines of the compact engine code.
+- Report failures as they are; do not claim a check you did not run.
 
 ---
 
@@ -102,10 +102,11 @@ Report failures as they are; do not claim a check you did not run.
 
 ## Dev server
 
-- Ports 3000 and 3001 belong to other projects on this machine. Never stop them, and never kill all `next dev`
-  processes.
-- If this project's dev server is already running, use it: Next.js refuses a second one in the same folder. Otherwise
-  start one on a free port (`npx next dev -p 3002`) and stop it when you are done.
+- Other projects on this machine run dev servers too, often on ports 3000 and 3001. Never stop a server you did not
+  start, and never kill all `next dev` processes.
+- If this project's dev server is already running, use it: Next.js refuses a second one in the same folder, and
+  `.next/dev/lock` gives its port. Otherwise start one on a free port (`npx next dev -p 3002`) and stop it when you are
+  done.
 
 ---
 
@@ -117,9 +118,10 @@ Report failures as they are; do not claim a check you did not run.
 - Never discard uncommitted changes (`git checkout -- <file>`, `git restore`, `git reset --hard`) without asking: they
   may be the user's work.
 - When work is done, summarise what changed and how it was checked, then ask whether to commit.
-- When asked to commit, stage everything (`git add -A`: modified, new and deleted files) and make a single commit,
-  unless the user asks to split them or to leave some files out. Check `git status` first and ask before committing
-  anything that looks like a secret or a stray file.
+- When asked to commit with no further instructions, stage every change (`git add -A`: modified, new and deleted files)
+  and put it all in one single commit. Check `git status` first and ask before committing anything that looks like a
+  secret or a stray file.
+- Write commit messages in English, at most 3 short sentences including the subject (trailers do not count).
 - Commit messages follow Conventional Commits (`feat:`, `fix:` …); the `commit-msg` hook checks it, and `pre-commit`
   runs `tsc` and `eslint`.
 
