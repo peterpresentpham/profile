@@ -7,12 +7,7 @@ export default (phase) => {
     reactStrictMode: true,
     images: {
       deviceSizes: [520, 640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-      dangerouslyAllowSVG: true,
-      remotePatterns: [
-        { protocol: 'https', hostname: '**' },
-        { protocol: 'http', hostname: '**' },
-        { protocol: 'https', hostname: 'raw.githubusercontent.com' },
-      ],
+      // No `remotePatterns`: every image is in `public/`, and an open list lets anyone use our optimizer.
     },
     async headers() {
       if (isDevServer) {

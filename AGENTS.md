@@ -119,16 +119,19 @@ npx prettier --check <changed files>
 
 ## Git
 
-- Never commit unless the user explicitly asks in that message. A plan step or "go ahead" is not a request to commit.
+- Never commit or push on your own. Do it only when the user's own message says to commit (or push). "OK", "go ahead" or
+  "do it" is not a request to commit, even in reply to a question that mentioned committing.
 - The same goes for staging (`git add`), branching to commit, amending, rebasing and pushing. Never force-push or
   rewrite pushed history.
 - Never discard uncommitted changes (`git checkout -- <file>`, `git restore`, `git reset --hard`) without asking: they
   may be the user's work.
-- When work is done, summarise what changed and how it was checked, then ask whether to commit.
+- When work is done, summarise what changed and how it was checked, and say that it is not committed. Never put a commit
+  or a push into the same question as other work.
 - When asked to commit with no further instructions, stage every change (`git add -A`: modified, new and deleted files)
   and put it all in one single commit. Check `git status` first and ask before committing anything that looks like a
   secret or a stray file.
-- Write commit messages in English, at most 3 short sentences including the subject (trailers do not count).
+- Write commit messages in English: a summary of at most 2 short sentences, including the subject (trailers do not
+  count). Keep every line within 100 characters; the hook rejects longer ones.
 - Commit messages follow Conventional Commits (`feat:`, `fix:` …); the `commit-msg` hook checks it.
 - The `pre-commit` hook runs `tsc` and `eslint --fix`. Its fixes are not part of the commit, so check `git status`
   afterwards.
@@ -143,3 +146,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

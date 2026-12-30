@@ -2,8 +2,6 @@
 // its key here too; tests/unit.test.ts fails on a text with no translation and on a key nothing uses any more.
 
 export const vi: Record<string, string> = {
-  'A colourful town builds itself in the sea, house by house. A train passes at sunset, then the windows light up under the Milky Way.':
-    'Một thị trấn nhiều màu tự mọc lên giữa biển, từng ngôi nhà một. Đoàn tàu chạy qua lúc hoàng hôn, rồi các ô cửa sáng đèn dưới dải Ngân Hà.',
   'Software engineer: full-stack web, backend systems and data':
     'Kỹ sư phần mềm: web full-stack, hệ thống backend và dữ liệu',
   'I build web systems end to end: Postgres schemas, APIs, interfaces, background jobs, CI and deploys.':
@@ -43,6 +41,19 @@ export const vi: Record<string, string> = {
     'Một mentor phải qua nhiều bước trước khi dạy: nộp đơn, phỏng vấn, đào tạo nhóm, làm bài kiểm tra, dạy thử, ký hợp đồng, lập hồ sơ. Sau đó họ dạy nhiều loại lớp, mỗi loại có luật riêng về điểm danh, báo cáo và lương.',
   'The old system kept these rules in code branches and spread the data over several databases. Each new program or pay rule meant edits in many places, and mentors could not always see why they were paid what they were paid.':
     'Hệ thống cũ để các luật này trong nhánh code và rải dữ liệu ra nhiều database. Mỗi chương trình hay luật lương mới phải sửa ở nhiều nơi, và mentor không phải lúc nào cũng hiểu vì sao mình được trả chừng đó.',
+  'What I built': 'Những gì tôi đã làm',
+  'This page describes a platform built by a team. Teammates wrote most of the scheduling commands, the booking across two systems and the pay engine. My parts are:':
+    'Trang này mô tả một nền tảng do cả team xây. Đồng nghiệp viết phần lớn các lệnh xếp lịch, việc đặt lịch qua hai hệ thống và bộ tính lương. Phần của tôi là:',
+  'The mentor notice queue, its migrations and worker stage, and the cross-repo schedule and pause notices.':
+    'Hàng đợi thông báo cho mentor, migration và phần worker của nó, cùng thông báo đổi lịch và tạm dừng trải trên nhiều repo.',
+  'Most of the applicant funnel and mentor portal: the new applicant flow, training and mock-call booking, the teaching schedule with Google Calendar sync, earnings, AI-assisted session reports, lesson plans, and the portal in Vietnamese and English.':
+    'Phần lớn luồng ứng viên và cổng mentor: quy trình ứng viên mới, đặt lịch đào tạo và gọi thử, lịch dạy đồng bộ Google Calendar, thu nhập, báo cáo buổi học có AI hỗ trợ, giáo án, và cổng bằng tiếng Việt lẫn tiếng Anh.',
+  'Trainer reminders and co-host alerts, with unique indexes on the event log so an alert is sent once even with several API replicas.':
+    'Nhắc lịch cho người đào tạo và cảnh báo co-host, dùng unique index trên nhật ký sự kiện để cảnh báo chỉ gửi một lần dù có nhiều bản sao API.',
+  'Group-class rules: matching Meet rooms to the exact class occurrence instead of guessing, the attendance gate before reports, and attendance rate by class and teacher.':
+    'Luật cho lớp nhóm: khớp phòng Meet với đúng buổi học thay vì đoán, bắt buộc điểm danh trước khi báo cáo, và tỉ lệ đi học theo lớp và giáo viên.',
+  'The move from Neon to Supabase with both environments usable, the move from Cloudinary to Google Cloud Storage, and N+1 query and streaming fixes.':
+    'Chuyển từ Neon sang Supabase mà cả hai môi trường vẫn dùng được, chuyển từ Cloudinary sang Google Cloud Storage, và sửa các lỗi truy vấn N+1 và streaming.',
   'Where it fits': 'Vị trí trong hệ thống',
   'The company runs two platforms. Other teams build the one for sales, subscriptions and families. My team builds the mentor platform, which owns everything about mentors, classes and sessions. The two talk mostly over HTTP contracts. They still share one Postgres, each with its own schemas, and in a few recorded places one reads or writes the other’s tables directly.':
     'Công ty có hai nền tảng. Các team khác làm nền tảng cho bán hàng, gói học và gia đình. Team tôi làm nền tảng mentor, nơi sở hữu mọi thứ về mentor, lớp và buổi học. Hai bên chủ yếu nói chuyện qua hợp đồng HTTP. Cả hai vẫn dùng chung một Postgres, mỗi bên có schema riêng, và còn vài chỗ một bên đọc hoặc ghi thẳng vào bảng của bên kia.',
@@ -330,19 +341,6 @@ export const vi: Record<string, string> = {
     'Test theo lớp: unit test cho hàm thuần, test tích hợp với Postgres thật, test đặt tên theo tài liệu yêu cầu, và test end-to-end bằng Playwright.',
   'Schema changes are additive. Old columns stay until a later cleanup migration, and fixes go forward rather than down.':
     'Thay đổi schema chỉ thêm vào. Cột cũ ở lại đến khi có migration dọn dẹp, và sửa lỗi bằng cách đi tới chứ không quay lui.',
-  'What I built': 'Những gì tôi đã làm',
-  'This page describes a platform built by a team. Teammates wrote most of the scheduling commands, the booking across two systems and the pay engine. My parts are:':
-    'Trang này mô tả một nền tảng do cả team xây. Đồng nghiệp viết phần lớn các lệnh xếp lịch, việc đặt lịch qua hai hệ thống và bộ tính lương. Phần của tôi là:',
-  'The mentor notice queue, its migrations and worker stage, and the cross-repo schedule and pause notices.':
-    'Hàng đợi thông báo cho mentor, migration và phần worker của nó, cùng thông báo đổi lịch và tạm dừng trải trên nhiều repo.',
-  'Most of the applicant funnel and mentor portal: the new applicant flow, training and mock-call booking, the teaching schedule with Google Calendar sync, earnings, AI-assisted session reports, lesson plans, and the portal in Vietnamese and English.':
-    'Phần lớn luồng ứng viên và cổng mentor: quy trình ứng viên mới, đặt lịch đào tạo và gọi thử, lịch dạy đồng bộ Google Calendar, thu nhập, báo cáo buổi học có AI hỗ trợ, giáo án, và cổng bằng tiếng Việt lẫn tiếng Anh.',
-  'Trainer reminders and co-host alerts, with unique indexes on the event log so an alert is sent once even with several API replicas.':
-    'Nhắc lịch cho người đào tạo và cảnh báo co-host, dùng unique index trên nhật ký sự kiện để cảnh báo chỉ gửi một lần dù có nhiều bản sao API.',
-  'Group-class rules: matching Meet rooms to the exact class occurrence instead of guessing, the attendance gate before reports, and attendance rate by class and teacher.':
-    'Luật cho lớp nhóm: khớp phòng Meet với đúng buổi học thay vì đoán, bắt buộc điểm danh trước khi báo cáo, và tỉ lệ đi học theo lớp và giáo viên.',
-  'The move from Neon to Supabase with both environments usable, the move from Cloudinary to Google Cloud Storage, and N+1 query and streaming fixes.':
-    'Chuyển từ Neon sang Supabase mà cả hai môi trường vẫn dùng được, chuyển từ Cloudinary sang Google Cloud Storage, và sửa các lỗi truy vấn N+1 và streaming.',
   'Pay is calculated when it is read, not stored as a final number':
     'Lương được tính lúc đọc, không lưu thành con số cuối',
   'Attendance evidence can arrive hours after the session, and appeals later still.':
@@ -388,27 +386,34 @@ export const vi: Record<string, string> = {
     'Đang chạy thật: luồng ứng viên, cổng mentor, công cụ cho nhân viên, API LMS và worker. Các thay đổi gần đây nằm sau cờ và được bật dần.',
   'The data model is mid-migration: programs move to the new model one at a time, with a full payroll cycle of old and new calculations side by side before each switch. At launch, 11 of 45 mentors said the portal matched their pay; making pay explainable is the goal of that work.':
     'Mô hình dữ liệu đang chuyển đổi dở: các chương trình sang mô hình mới lần lượt, và trước mỗi lần chuyển có trọn một kỳ lương tính song song cả cách cũ lẫn mới. Lúc ra mắt, 11 trên 45 mentor nói cổng hiển thị đúng lương của họ; làm cho lương giải thích được là mục tiêu của phần việc này.',
-  'Analyse the code, plan the phases, check the impact of the change; reviewer agents check each result.':
-    'Phân tích code, chia pha, kiểm tra ảnh hưởng của thay đổi; các agent soát kiểm từng kết quả.',
-  Analyse: 'Phân tích',
-  'file:line proof': 'có file:dòng',
-  Plan: 'Kế hoạch',
-  '3–7 phases': '3–7 pha',
-  Impact: 'Ảnh hưởng',
-  'beyond the diff': 'ngoài diff',
-  'Reviewer agents': 'Agent soát lỗi',
-  'separate context': 'context riêng',
+  'A browser game about building a small seaside town: click to stack houses, and roofs, doors, bridges and supports arrange themselves.':
+    'Game trên trình duyệt về xây một thị trấn nhỏ ven biển: bấm để xếp nhà, còn mái, cửa, cầu và cột chống tự sắp xếp theo.',
+  Solo: 'Một mình',
+  'Inspired by Townscaper, on the same kind of organic, curving grid.':
+    'Lấy cảm hứng từ Townscaper, cùng kiểu lưới cong tự nhiên.',
+  'A full day every ten minutes, with rainbows, storms, northern lights and a train you can ride.':
+    'Mười phút là trọn một ngày đêm, có cầu vồng, giông, cực quang và một đoàn tàu lên ngồi được.',
+  'The soundscape is made in code, and one link carries the whole town.':
+    'Âm thanh được tạo bằng code, và một link mang theo cả thị trấn.',
+  Play: 'Chơi',
+  Source: 'Mã nguồn',
+  'Two views of a colourful town standing in the sea: at sunrise with a train alongside, and at night with lit windows under the Milky Way.':
+    'Hai góc nhìn một thị trấn nhiều màu đứng giữa biển: lúc bình minh có đoàn tàu bên cạnh, và ban đêm sáng đèn dưới dải Ngân Hà.',
+  'A colourful town builds itself in the sea, house by house. A train passes at sunset, then the windows light up under the Milky Way.':
+    'Một thị trấn nhiều màu tự mọc lên giữa biển, từng ngôi nhà một. Đoàn tàu chạy qua lúc hoàng hôn, rồi các ô cửa sáng đèn dưới dải Ngân Hà.',
   'my-agent: skills for Claude Code': 'my-agent: skill cho Claude Code',
   'Agent skills and subagents that analyse a codebase, plan a task and check what a change affects, with evidence.':
     'Bộ skill và subagent phân tích codebase, lập kế hoạch cho task và kiểm tra một thay đổi ảnh hưởng tới đâu, có bằng chứng.',
-  Solo: 'Một mình',
   'Six commands, from tracing one flow to finding what a change affects beyond its diff.':
     'Sáu lệnh, từ dò một luồng đến tìm những gì thay đổi ảnh hưởng ngoài diff.',
   'A script checks that every file:line citation really exists in the repo.':
     'Một script kiểm tra mọi trích dẫn file:dòng có thật trong repo.',
   'Reviewer subagents check each result in their own context.':
     'Các subagent soát từng kết quả trong context riêng.',
-  Source: 'Mã nguồn',
+  'Part of a report in Vietnamese: numbered steps, each with the file and lines it comes from, next to a diagram of how the parts of the app exchange data.':
+    'Một phần báo cáo: các bước đánh số, mỗi bước ghi rõ file và dòng code, bên cạnh là sơ đồ các phần của ứng dụng trao đổi dữ liệu.',
+  'From a real flow-analyst report on Fantasy World, laid out for this page. The skills write in Vietnamese.':
+    'Trích từ báo cáo thật do flow-analyst viết về Fantasy World, được dàn lại cho trang này.',
   'my-agent is my own set of skills and subagents for Claude Code. Each command does one job I kept explaining to the AI by hand: trace how a flow runs, analyse a task, split it into phases, find what a change could break. It is installed once and works in every repo.':
     'my-agent là bộ skill và subagent của riêng tôi cho Claude Code. Mỗi lệnh làm một việc mà trước đây tôi cứ phải giải thích lại cho AI: dò một luồng chạy thế nào, phân tích task, chia task thành pha, tìm xem thay đổi có thể làm hỏng gì. Cài một lần, dùng được ở mọi repo.',
   'commands, each for one kind of work': 'lệnh, mỗi lệnh cho một loại việc',
@@ -515,14 +520,6 @@ export const vi: Record<string, string> = {
     'Mã nguồn mở theo giấy phép MIT, làm cho Claude Code. Các skill viết kết quả bằng tiếng Việt.',
   'There is no evaluation suite yet, so I cannot put a number on how much better the results are. The script proves that a quote exists, not that the conclusion drawn from it is right.':
     'Chưa có bộ đánh giá, nên tôi chưa thể nói bằng con số kết quả tốt hơn bao nhiêu. Script chứng minh đoạn trích có thật, không chứng minh kết luận rút ra từ nó là đúng.',
-  'The interface sends only ids to the main process, which checks the path before touching local files.':
-    'Giao diện chỉ gửi id tới tiến trình chính, nơi kiểm tra đường dẫn trước khi chạm vào file trên máy.',
-  Interface: 'Giao diện',
-  sandboxed: 'sandbox',
-  'Path check': 'Kiểm đường dẫn',
-  'allowed folders': 'thư mục cho phép',
-  'Local files': 'File trên máy',
-  ids: 'id',
   'A desktop app for browsing and managing the local data of Claude Code and Codex, without sending anything off the machine.':
     'App desktop để xem và quản lý dữ liệu của Claude Code và Codex trên máy, không gửi gì ra ngoài.',
   'Warns before Claude Code auto-deletes a conversation; keep, export or delete many at once.':
@@ -531,6 +528,98 @@ export const vi: Record<string, string> = {
     'Xem cài đặt, agent, skill, hook, MCP server và quyền; dữ liệu Codex chỉ đọc.',
   'No network requests; deletes go to the Trash and secrets are masked.':
     'Không gọi mạng; xoá thì vào Thùng rác và thông tin bí mật được che.',
+  'The app with sample data: a menu for settings, agents and skills, a list of conversations with a warning that two expire soon, and one conversation open.':
+    'Ứng dụng với dữ liệu mẫu: menu cài đặt, agent và skill, danh sách hội thoại kèm cảnh báo hai hội thoại sắp bị xoá, và một hội thoại đang mở.',
+  'Claude Code and Codex keep every conversation and setting as files on your machine, in formats made for the tools and not for people. AI Manager makes them readable: find an old conversation, see which hooks and permissions are active, and clean up. The same folders also hold login files and private chats, so most of the design is about what the app must not do.':
+    'Claude Code và Codex lưu mọi hội thoại và cài đặt thành file trên máy, theo định dạng dành cho công cụ chứ không dành cho người đọc. AI Manager làm chúng dễ đọc: tìm lại một hội thoại cũ, xem hook và quyền nào đang bật, và dọn dẹp. Chính các thư mục đó cũng chứa file đăng nhập và nội dung chat riêng tư, nên phần lớn thiết kế xoay quanh những gì app không được làm.',
+  'function that decides whether a file may be touched':
+    'hàm quyết định một file có được chạm tới không',
+  'days of warning before a conversation is auto-deleted':
+    'ngày cảnh báo trước khi hội thoại bị tự xoá',
+  'messages loaded at a time, newest first': 'tin nhắn mỗi lần tải, mới nhất trước',
+  'automated tests, all on made-up data': 'test tự động, đều dùng dữ liệu giả',
+  'Claude Code deletes a conversation 30 days after it was last written, unless a setting says otherwise. The files are named by ids, so by the time you want an old answer it may be hard to find, or gone.':
+    'Claude Code xoá một hội thoại sau 30 ngày kể từ lần ghi cuối, trừ khi cài đặt nói khác. File được đặt tên bằng id, nên đến lúc bạn cần lại một câu trả lời cũ thì có thể rất khó tìm, hoặc đã mất.',
+  'Settings are spread over several files too: hooks, permissions, MCP servers, plugins, agents and skills each live in their own place.':
+    'Cài đặt cũng nằm rải ở nhiều file: hook, quyền, MCP server, plugin, agent và skill, mỗi thứ một chỗ.',
+  'One place decides what may be touched': 'Một nơi quyết định được chạm vào đâu',
+  'The app starts with no access and never searches the disk. You choose a folder, and any file outside it needs a separate yes. The interface runs in a sandbox and sends ids, never paths. The main process turns an id into a path, and everything it does to a file in that folder goes through one check.':
+    'App bắt đầu với không quyền nào và không bao giờ tự quét ổ đĩa. Bạn chọn thư mục, còn file nào nằm ngoài thì app phải hỏi riêng. Giao diện chạy trong sandbox và chỉ gửi id, không gửi đường dẫn. Tiến trình chính đổi id thành đường dẫn, và mọi thao tác với file trong thư mục đó đều qua một chốt kiểm tra.',
+  'Path of a request. The sandboxed interface sends only an id. The main process finds the folder that belongs to it, and one path check decides whether the real path is inside an allowed folder. If so, the local files are read; a path outside, or a login file, is refused. Settings go through a step that masks secrets before they reach the interface.':
+    'Đường đi của một yêu cầu. Giao diện chạy trong sandbox chỉ gửi id. Tiến trình chính tìm thư mục ứng với id đó, và một chốt kiểm tra quyết định đường dẫn thật có nằm trong thư mục được phép không. Nếu có, file trên máy được đọc; đường dẫn ở ngoài hoặc file đăng nhập thì bị từ chối. Cài đặt đi qua bước che thông tin bí mật trước khi tới giao diện.',
+  'Green: the one place that decides whether a file may be touched.':
+    'Màu xanh: nơi duy nhất quyết định một file có được chạm tới hay không.',
+  Interface: 'Giao diện',
+  'sandboxed, no file access': 'sandbox, không đụng file',
+  'Main process': 'Tiến trình chính',
+  'finds the folder': 'tìm thư mục',
+  'Path check': 'Kiểm đường dẫn',
+  'real path allowed?': 'đường dẫn thật hợp lệ?',
+  'Local files': 'File trên máy',
+  Refused: 'Từ chối',
+  'outside, or a login file': 'ở ngoài, hoặc file đăng nhập',
+  'Mask secrets': 'Che bí mật',
+  'settings only': 'chỉ với cài đặt',
+  'what the app shows': 'thứ app hiển thị',
+  'The check looks at the real path, so a symbolic link inside an allowed folder cannot lead out of it.':
+    'Chốt kiểm tra nhìn vào đường dẫn thật, nên một symbolic link trong thư mục được phép không thể dẫn ra ngoài.',
+  'Login files are never read, even inside an allowed folder.':
+    'File đăng nhập không bao giờ được đọc, kể cả khi nằm trong thư mục được phép.',
+  'Network requests are blocked in the app itself, not only avoided in the code.':
+    'Việc gọi mạng bị chặn ngay trong app, chứ không chỉ là code không gọi.',
+  'Tokens and passwords in settings are masked before they reach the interface.':
+    'Token và mật khẩu trong cài đặt được che trước khi tới giao diện.',
+  'src/main/security/paths.ts (excerpt, messages shortened)':
+    'src/main/security/paths.ts (trích, đã rút gọn thông báo)',
+  'Deleting something you can get back': 'Xoá mà vẫn lấy lại được',
+  'A conversation is more than one file: the chat, the chats of its subagents, backups of the files Claude edited, and session data. Deleting only the chat would leave the rest behind.':
+    'Một hội thoại không chỉ là một file: có đoạn chat, chat của các subagent, bản sao những file Claude đã sửa, và dữ liệu của phiên. Chỉ xoá đoạn chat thì phần còn lại vẫn nằm đó.',
+  'The dialog lists what will go and what will stay. It belongs to the main process, so the interface cannot skip it.':
+    'Hộp thoại liệt kê thứ sẽ xoá và thứ giữ lại. Nó thuộc về tiến trình chính, nên giao diện không thể bỏ qua.',
+  'Everything goes to the Trash. If that fails, the app reports it and never falls back to deleting for good.':
+    'Mọi thứ vào Thùng rác. Nếu không được, app báo lỗi chứ không bao giờ chuyển sang xoá hẳn.',
+  'The chat file goes last. If something fails midway, the conversation is still in the list and can be deleted again.':
+    'File chat được xoá cuối cùng. Nếu lỗi giữa chừng, hội thoại vẫn còn trong danh sách và xoá lại được.',
+  'A conversation written in the last five minutes may still be open, so the dialog warns about it.':
+    'Hội thoại vừa được ghi trong năm phút qua có thể đang mở, nên hộp thoại sẽ cảnh báo.',
+  'Reading large files without loading them': 'Đọc file lớn mà không nạp hết',
+  'The list needs only a title, a project and a date. For a large file it reads the start and the end, and skips the middle.':
+    'Danh sách chỉ cần tiêu đề, dự án và ngày. Với file lớn, nó đọc phần đầu và phần cuối, bỏ qua phần giữa.',
+  'Results are kept between launches, keyed by modification time and size, so an unchanged file is not read again.':
+    'Kết quả được giữ giữa các lần mở app, theo giờ sửa và dung lượng, nên file không đổi thì không đọc lại.',
+  'A conversation opens at its newest messages, like a chat, and loads older ones as you scroll up.':
+    'Hội thoại mở ra ở tin mới nhất như khung chat, và tải tin cũ hơn khi bạn cuộn lên.',
+  'Pages are counted from the start of the file, so they stay correct while a running session is still adding lines.':
+    'Trang được đếm từ đầu file, nên vẫn đúng khi một phiên đang chạy còn ghi thêm dòng.',
+  'Before a conversation disappears': 'Trước khi một hội thoại biến mất',
+  'The app works out the delete date from the last write and the setting in that folder. Three days before, it shows a warning and a filter for the conversations at risk. You can export them to Markdown, or keep them longer.':
+    'App tính ngày bị xoá từ lần ghi cuối và cài đặt trong thư mục đó. Trước ba ngày, nó hiện cảnh báo và bộ lọc riêng cho các hội thoại sắp mất. Bạn có thể xuất chúng ra Markdown, hoặc giữ lâu hơn.',
+  'If the setting cannot be understood, the app gives no date at all. A wrong date would be worse than none.':
+    'Nếu không hiểu được cài đặt, app không đưa ra ngày nào. Ngày sai còn tệ hơn là không có.',
+  'Codex data is read-only': 'Dữ liệu Codex chỉ đọc',
+  'Codex also keeps its own database, and changing its files from outside could put the two out of step.':
+    'Codex còn giữ database riêng, và sửa file từ bên ngoài có thể làm hai bên lệch nhau.',
+  'The app cannot damage Codex data': 'App không thể làm hỏng dữ liệu của Codex',
+  'No renaming or deleting there, only viewing and exporting':
+    'Ở đó không đổi tên hay xoá được, chỉ xem và xuất',
+  'Folders are chosen by hand, never found automatically':
+    'Thư mục do người dùng chọn, không tự tìm',
+  'An app that reads private chats should not look around the disk by itself.':
+    'Một app đọc nội dung chat riêng tư thì không nên tự tìm quanh ổ đĩa.',
+  'It is always clear what the app can see': 'Luôn rõ app thấy được những gì',
+  'One extra step the first time, and you need to know where the folder is':
+    'Lần đầu thêm một bước, và phải biết thư mục nằm ở đâu',
+  'Renaming adds lines to the file instead of rewriting it':
+    'Đổi tên bằng cách thêm dòng, không ghi lại file',
+  'Claude Code may be writing to the same file at that moment.':
+    'Đúng lúc đó Claude Code có thể đang ghi vào chính file này.',
+  'The existing content is never rewritten, so it cannot be lost that way':
+    'Nội dung cũ không bị ghi lại, nên không thể mất theo cách đó',
+  'Old names stay in the file': 'Các tên cũ vẫn nằm trong file',
+  'A personal tool with public source code, in Vietnamese and English. It has only been tested on macOS, and the build is not signed with an Apple Developer certificate, so it has to be built on your own machine.':
+    'Công cụ cá nhân có mã nguồn công khai, dùng tiếng Việt và tiếng Anh. Mới chỉ thử trên macOS, và bản build chưa ký bằng chứng chỉ Apple Developer, nên phải tự build trên máy của mình.',
+  'Two limits: masking works by patterns, so it cannot catch every secret. And the file formats belong to other tools, so an update there can break the app until it catches up.':
+    'Hai giới hạn: việc che thông tin dựa vào mẫu, nên không thể bắt hết mọi bí mật. Và định dạng file là của công cụ khác, nên một bản cập nhật bên đó có thể làm app lỗi cho tới khi được sửa theo.',
   'A guardian produces a zero-knowledge proof, which the wallet contract checks against stored hashes.':
     'Người giám hộ tạo một bằng chứng không tiết lộ thông tin, contract của ví kiểm tra nó với các hash đã lưu.',
   Guardian: 'Người giám hộ',
@@ -683,17 +772,6 @@ export const vi: Record<string, string> = {
     'Biên giới khó đoán hơn, nên phải có các lượt dọn dẹp để sửa mảnh vụn và quốc gia tí hon',
   'Live, with terrain painting, route finding between two points, shareable links and JSON export. The repository’s documents describe every stage and keep a list of the realism gaps still to fix, such as terrain that should come more fully from plate tectonics.':
     'Đang chạy, có vẽ địa hình, tìm đường giữa hai điểm, link chia sẻ và xuất JSON. Tài liệu trong repo mô tả từng giai đoạn và giữ danh sách những điểm chưa thật còn phải sửa, như địa hình nên bắt nguồn đầy đủ hơn từ kiến tạo mảng.',
-  'A browser game about building a small seaside town: click to stack houses, and roofs, doors, bridges and supports arrange themselves.':
-    'Game trên trình duyệt về xây một thị trấn nhỏ ven biển: bấm để xếp nhà, còn mái, cửa, cầu và cột chống tự sắp xếp theo.',
-  'Inspired by Townscaper, on the same kind of organic, curving grid.':
-    'Lấy cảm hứng từ Townscaper, cùng kiểu lưới cong tự nhiên.',
-  'A full day every ten minutes, with rainbows, storms, northern lights and a train you can ride.':
-    'Mười phút là trọn một ngày đêm, có cầu vồng, giông, cực quang và một đoàn tàu lên ngồi được.',
-  'The soundscape is made in code, and one link carries the whole town.':
-    'Âm thanh được tạo bằng code, và một link mang theo cả thị trấn.',
-  Play: 'Chơi',
-  'Two views of a colourful town standing in the sea: at sunrise with a train alongside, and at night with lit windows under the Milky Way.':
-    'Hai góc nhìn một thị trấn nhiều màu đứng giữa biển: lúc bình minh có đoàn tàu bên cạnh, và ban đêm sáng đèn dưới dải Ngân Hà.',
   'A daily puzzle game: a new alien language every day, generated from the UTC date, with a built-in solver that proves every puzzle can be solved.':
     'Game giải đố mỗi ngày: mỗi ngày một ngôn ngữ ngoài hành tinh mới, sinh từ ngày UTC, có sẵn bộ giải chứng minh câu đố nào cũng giải được.',
   'Sounds, script, vocabulary and grammar all come from the date, with no backend.':
@@ -804,17 +882,18 @@ export const sameInVietnamese = [
   'DDL',
   'SKIP LOCKED',
   'Email',
+  'Vịnh Mây (Cloud Bay)',
   '2026',
   'code-analyst',
   'code-planner',
   'impact-analyst',
   'flow-analyst',
-  'Claude · Codex',
   'AI Manager',
+  'Claude Code · Codex',
+  'id',
   'zk-SNARK',
   'Bundler',
   'Fantasy World',
-  'Vịnh Mây (Cloud Bay)',
   'Decipher',
   'Tidecrown',
   'react-hook-utils',

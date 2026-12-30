@@ -1296,34 +1296,6 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
   },
   {
     slug: 'my-agent',
-    cover: {
-      id: 'cover-my-agent',
-      alt: 'Analyse the code, plan the phases, check the impact of the change; reviewer agents check each result.',
-      width: 480,
-      height: 210,
-      nodes: [
-        { id: 'analyse', label: 'Analyse', sub: 'file:line proof', x: 25, y: 35, w: 122, h: 54 },
-        { id: 'plan', label: 'Plan', sub: '3–7 phases', x: 179, y: 35, w: 122, h: 54 },
-        { id: 'impact', label: 'Impact', sub: 'beyond the diff', x: 333, y: 35, w: 122, h: 54 },
-        {
-          id: 'review',
-          label: 'Reviewer agents',
-          sub: 'separate context',
-          x: 149,
-          y: 135,
-          w: 182,
-          h: 52,
-          tone: 'accent',
-        },
-      ],
-      edges: [
-        { from: 'analyse', to: 'plan' },
-        { from: 'plan', to: 'impact' },
-        { from: 'review', to: 'analyse', dashed: true },
-        { from: 'review', to: 'plan', dashed: true },
-        { from: 'review', to: 'impact', dashed: true },
-      ],
-    },
     title: 'my-agent: skills for Claude Code',
     tagline:
       'Agent skills and subagents that analyse a codebase, plan a task and check what a change affects, with evidence.',
@@ -1336,6 +1308,14 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
       'Reviewer subagents check each result in their own context.',
     ],
     links: [{ label: 'Source', href: `${GH}/my-agent` }],
+    image: {
+      src: '/work/my-agent.webp',
+      alt: 'Part of a report in Vietnamese: numbered steps, each with the file and lines it comes from, next to a diagram of how the parts of the app exchange data.',
+      width: 1440,
+      height: 900,
+      caption:
+        'From a real flow-analyst report on Fantasy World, laid out for this page. The skills write in Vietnamese.',
+    },
     caseStudy: {
       summary:
         'my-agent is my own set of skills and subagents for Claude Code. Each command does one job I kept explaining to the AI by hand: trace how a flow runs, analyse a task, split it into phases, find what a change could break. It is installed once and works in every repo.',
@@ -1546,30 +1526,6 @@ return "missing"`,
   },
   {
     slug: 'ai-manager',
-    cover: {
-      id: 'cover-ai-manager',
-      alt: 'The interface sends only ids to the main process, which checks the path before touching local files.',
-      width: 480,
-      height: 210,
-      nodes: [
-        { id: 'ui', label: 'Interface', sub: 'sandboxed', x: 18, y: 78, w: 122, h: 54 },
-        {
-          id: 'main',
-          label: 'Path check',
-          sub: 'allowed folders',
-          x: 179,
-          y: 78,
-          w: 122,
-          h: 54,
-          tone: 'accent',
-        },
-        { id: 'files', label: 'Local files', sub: 'Claude · Codex', x: 340, y: 78, w: 122, h: 54 },
-      ],
-      edges: [
-        { from: 'ui', to: 'main', label: 'ids', labelAt: [160, 90] },
-        { from: 'main', to: 'files' },
-      ],
-    },
     title: 'AI Manager',
     tagline:
       'A desktop app for browsing and managing the local data of Claude Code and Codex, without sending anything off the machine.',
@@ -1582,6 +1538,191 @@ return "missing"`,
       'No network requests; deletes go to the Trash and secrets are masked.',
     ],
     links: [{ label: 'Source', href: `${GH}/ai-manager` }],
+    image: {
+      src: '/work/ai-manager.webp',
+      alt: 'The app with sample data: a menu for settings, agents and skills, a list of conversations with a warning that two expire soon, and one conversation open.',
+      width: 1440,
+      height: 900,
+    },
+    caseStudy: {
+      summary:
+        'Claude Code and Codex keep every conversation and setting as files on your machine, in formats made for the tools and not for people. AI Manager makes them readable: find an old conversation, see which hooks and permissions are active, and clean up. The same folders also hold login files and private chats, so most of the design is about what the app must not do.',
+      metrics: [
+        { value: '1', label: 'function that decides whether a file may be touched' },
+        { value: '3', label: 'days of warning before a conversation is auto-deleted' },
+        { value: '100', label: 'messages loaded at a time, newest first' },
+        { value: '72', label: 'automated tests, all on made-up data' },
+      ],
+      sections: [
+        {
+          heading: 'The problem',
+          body: [
+            'Claude Code deletes a conversation 30 days after it was last written, unless a setting says otherwise. The files are named by ids, so by the time you want an old answer it may be hard to find, or gone.',
+            'Settings are spread over several files too: hooks, permissions, MCP servers, plugins, agents and skills each live in their own place.',
+          ],
+        },
+        {
+          heading: 'One place decides what may be touched',
+          body: [
+            'The app starts with no access and never searches the disk. You choose a folder, and any file outside it needs a separate yes. The interface runs in a sandbox and sends ids, never paths. The main process turns an id into a path, and everything it does to a file in that folder goes through one check.',
+          ],
+          diagram: {
+            id: 'aim-path',
+            alt: 'Path of a request. The sandboxed interface sends only an id. The main process finds the folder that belongs to it, and one path check decides whether the real path is inside an allowed folder. If so, the local files are read; a path outside, or a login file, is refused. Settings go through a step that masks secrets before they reach the interface.',
+            caption: 'Green: the one place that decides whether a file may be touched.',
+            width: 760,
+            height: 285,
+            nodes: [
+              {
+                id: 'ui',
+                label: 'Interface',
+                sub: 'sandboxed, no file access',
+                x: 15,
+                y: 35,
+                w: 170,
+                h: 52,
+              },
+              {
+                id: 'main',
+                label: 'Main process',
+                sub: 'finds the folder',
+                x: 230,
+                y: 35,
+                w: 140,
+                h: 52,
+              },
+              {
+                id: 'check',
+                label: 'Path check',
+                sub: 'real path allowed?',
+                x: 415,
+                y: 35,
+                w: 150,
+                h: 52,
+                tone: 'accent',
+              },
+              {
+                id: 'files',
+                label: 'Local files',
+                sub: 'Claude Code · Codex',
+                x: 610,
+                y: 35,
+                w: 140,
+                h: 52,
+              },
+              {
+                id: 'no',
+                label: 'Refused',
+                sub: 'outside, or a login file',
+                x: 395,
+                y: 155,
+                w: 190,
+                h: 52,
+                tone: 'muted',
+              },
+              {
+                id: 'mask',
+                label: 'Mask secrets',
+                sub: 'settings only',
+                x: 610,
+                y: 155,
+                w: 140,
+                h: 52,
+              },
+            ],
+            edges: [
+              { from: 'ui', to: 'main', label: 'id' },
+              { from: 'main', to: 'check' },
+              { from: 'check', to: 'files' },
+              { from: 'check', to: 'no', dashed: true },
+              { from: 'files', to: 'mask' },
+              {
+                from: 'mask',
+                to: 'ui',
+                via: [
+                  [680, 250],
+                  [100, 250],
+                ],
+                label: 'what the app shows',
+              },
+            ],
+          },
+          points: [
+            'The check looks at the real path, so a symbolic link inside an allowed folder cannot lead out of it.',
+            'Login files are never read, even inside an allowed folder.',
+            'Network requests are blocked in the app itself, not only avoided in the code.',
+            'Tokens and passwords in settings are masked before they reach the interface.',
+          ],
+          code: {
+            caption: 'src/main/security/paths.ts (excerpt, messages shortened)',
+            href: `${GH}/ai-manager/blob/main/src/main/security/paths.ts`,
+            code: `export async function resolveAllowed(allowedRoots: readonly string[], target: string) {
+  // realpath follows symlinks, so a link pointing outside is judged by its real destination
+  const real = await realpath(target);
+  if (!allowedRoots.some((root) => isInside(root, real)))
+    throw new Error('This path is outside the allowed folders');
+  if (isSecret(real)) throw new Error('The app does not read login files');
+  return real;
+}`,
+          },
+        },
+        {
+          heading: 'Deleting something you can get back',
+          body: [
+            'A conversation is more than one file: the chat, the chats of its subagents, backups of the files Claude edited, and session data. Deleting only the chat would leave the rest behind.',
+          ],
+          points: [
+            'The dialog lists what will go and what will stay. It belongs to the main process, so the interface cannot skip it.',
+            'Everything goes to the Trash. If that fails, the app reports it and never falls back to deleting for good.',
+            'The chat file goes last. If something fails midway, the conversation is still in the list and can be deleted again.',
+            'A conversation written in the last five minutes may still be open, so the dialog warns about it.',
+          ],
+        },
+        {
+          heading: 'Reading large files without loading them',
+          points: [
+            'The list needs only a title, a project and a date. For a large file it reads the start and the end, and skips the middle.',
+            'Results are kept between launches, keyed by modification time and size, so an unchanged file is not read again.',
+            'A conversation opens at its newest messages, like a chat, and loads older ones as you scroll up.',
+            'Pages are counted from the start of the file, so they stay correct while a running session is still adding lines.',
+          ],
+        },
+        {
+          heading: 'Before a conversation disappears',
+          body: [
+            'The app works out the delete date from the last write and the setting in that folder. Three days before, it shows a warning and a filter for the conversations at risk. You can export them to Markdown, or keep them longer.',
+            'If the setting cannot be understood, the app gives no date at all. A wrong date would be worse than none.',
+          ],
+        },
+      ],
+      tradeOffs: [
+        {
+          decision: 'Codex data is read-only',
+          why: 'Codex also keeps its own database, and changing its files from outside could put the two out of step.',
+          gain: 'The app cannot damage Codex data',
+          cost: 'No renaming or deleting there, only viewing and exporting',
+        },
+        {
+          decision: 'Folders are chosen by hand, never found automatically',
+          why: 'An app that reads private chats should not look around the disk by itself.',
+          gain: 'It is always clear what the app can see',
+          cost: 'One extra step the first time, and you need to know where the folder is',
+        },
+        {
+          decision: 'Renaming adds lines to the file instead of rewriting it',
+          why: 'Claude Code may be writing to the same file at that moment.',
+          gain: 'The existing content is never rewritten, so it cannot be lost that way',
+          cost: 'Old names stay in the file',
+        },
+      ],
+      status: {
+        heading: 'Status',
+        body: [
+          'A personal tool with public source code, in Vietnamese and English. It has only been tested on macOS, and the build is not signed with an Apple Developer certificate, so it has to be built on your own machine.',
+          'Two limits: masking works by patterns, so it cannot catch every secret. And the file formats belong to other tools, so an update there can break the app until it catches up.',
+        ],
+      },
+    },
   },
   {
     slug: 'recovery-wallet',
