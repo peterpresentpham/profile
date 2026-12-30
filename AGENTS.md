@@ -25,7 +25,7 @@ The site has two independent parts. Do not merge them into shared abstractions.
     maps each English text to Vietnamese, `ui.ts` is the interface text in both languages.
   - Fields of a project in `portfolio.ts`:
     - `caseStudy` gives it a page, a social image and a sitemap entry in both languages.
-    - `featured` makes its home card full width; the others share a two-column grid.
+    - `featured` makes its home card full width; the others share a two-column grid (an odd last one fills its row).
     - `image` replaces the `cover` drawing on the card.
     - `highlights` show on the card and in the Markdown for AI agents (`/llms-full.txt`, `/work/[slug]/llms.txt`).
 - **The room** (`/legacy`, the previous site): an imperative engine in `src/views/room/`, `src/views/outside/` and

@@ -10,7 +10,14 @@ export type Image = {
   height: number;
   caption?: string;
   /** Moving version, served as it is; `src` stays the still for visitors who prefer reduced motion. */
-  animation?: { src: string; width: number; height: number };
+  animation?: {
+    /** An animated image, or an .mp4 (cached for a year, so give a new version a new name). */
+    src: string;
+    width: number;
+    height: number;
+    /** When it shows something else than the still. */
+    alt?: string;
+  };
 };
 
 export type Code = {
@@ -209,6 +216,19 @@ export const projects: Project[] = [
           body: [
             'A mentor goes through many steps before teaching: an application, an interview, a group training, a test, a mock lesson, a contract, a profile. After that they teach several kinds of class, and each kind has its own rules for attendance, reports and pay.',
             'The old system kept these rules in code branches and spread the data over several databases. Each new program or pay rule meant edits in many places, and mentors could not always see why they were paid what they were paid.',
+          ],
+        },
+        {
+          heading: 'What I built',
+          body: [
+            'This page describes a platform built by a team. Teammates wrote most of the scheduling commands, the booking across two systems and the pay engine. My parts are:',
+          ],
+          points: [
+            'The mentor notice queue, its migrations and worker stage, and the cross-repo schedule and pause notices.',
+            'Most of the applicant funnel and mentor portal: the new applicant flow, training and mock-call booking, the teaching schedule with Google Calendar sync, earnings, AI-assisted session reports, lesson plans, and the portal in Vietnamese and English.',
+            'Trainer reminders and co-host alerts, with unique indexes on the event log so an alert is sent once even with several API replicas.',
+            'Group-class rules: matching Meet rooms to the exact class occurrence instead of guessing, the attendance gate before reports, and attendance rate by class and teacher.',
+            'The move from Neon to Supabase with both environments usable, the move from Cloudinary to Google Cloud Storage, and N+1 query and streaming fixes.',
           ],
         },
         {
@@ -1200,19 +1220,6 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
             'Schema changes are additive. Old columns stay until a later cleanup migration, and fixes go forward rather than down.',
           ],
         },
-        {
-          heading: 'What I built',
-          body: [
-            'This page describes a platform built by a team. Teammates wrote most of the scheduling commands, the booking across two systems and the pay engine. My parts are:',
-          ],
-          points: [
-            'The mentor notice queue, its migrations and worker stage, and the cross-repo schedule and pause notices.',
-            'Most of the applicant funnel and mentor portal: the new applicant flow, training and mock-call booking, the teaching schedule with Google Calendar sync, earnings, AI-assisted session reports, lesson plans, and the portal in Vietnamese and English.',
-            'Trainer reminders and co-host alerts, with unique indexes on the event log so an alert is sent once even with several API replicas.',
-            'Group-class rules: matching Meet rooms to the exact class occurrence instead of guessing, the attendance gate before reports, and attendance rate by class and teacher.',
-            'The move from Neon to Supabase with both environments usable, the move from Cloudinary to Google Cloud Storage, and N+1 query and streaming fixes.',
-          ],
-        },
       ],
       tradeOffs: [
         {
@@ -1252,6 +1259,38 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
           'In production: the applicant funnel, the mentor portal, staff tools, the LMS API and the worker. Recent changes ship behind flags and roll out one by one.',
           'The data model is mid-migration: programs move to the new model one at a time, with a full payroll cycle of old and new calculations side by side before each switch. At launch, 11 of 45 mentors said the portal matched their pay; making pay explainable is the goal of that work.',
         ],
+      },
+    },
+  },
+  {
+    // Home card only, no case study yet. Every claim below comes from the repo's README and package.json.
+    slug: 'cloud-bay',
+    featured: true,
+    title: 'Vịnh Mây (Cloud Bay)',
+    tagline:
+      'A browser game about building a small seaside town: click to stack houses, and roofs, doors, bridges and supports arrange themselves.',
+    year: '2026',
+    role: 'Solo',
+    stack: ['TypeScript', 'Three.js', 'WebGL 2', 'Vite', 'Web Audio'],
+    highlights: [
+      'Inspired by Townscaper, on the same kind of organic, curving grid.',
+      'A full day every ten minutes, with rainbows, storms, northern lights and a train you can ride.',
+      'The soundscape is made in code, and one link carries the whole town.',
+    ],
+    links: [
+      { label: 'Play', href: 'https://cloudbay.peter-present.xyz/' },
+      { label: 'Source', href: `${GH}/townscaper` },
+    ],
+    image: {
+      src: '/work/cloud-bay.webp',
+      alt: 'Two views of a colourful town standing in the sea: at sunrise with a train alongside, and at night with lit windows under the Milky Way.',
+      width: 1440,
+      height: 630,
+      animation: {
+        src: '/work/cloud-bay-day.mp4',
+        width: 960,
+        height: 420,
+        alt: 'A colourful town builds itself in the sea, house by house. A train passes at sunset, then the windows light up under the Milky Way.',
       },
     },
   },
@@ -1778,31 +1817,6 @@ while (heap.size > 0) {
           'Live, with terrain painting, route finding between two points, shareable links and JSON export. The repository’s documents describe every stage and keep a list of the realism gaps still to fix, such as terrain that should come more fully from plate tectonics.',
         ],
       },
-    },
-  },
-  {
-    // Home card only, no case study yet. Every claim below comes from the repo's README and package.json.
-    slug: 'cloud-bay',
-    title: 'Vịnh Mây (Cloud Bay)',
-    tagline:
-      'A browser game about building a small seaside town: click to stack houses, and roofs, doors, bridges and supports arrange themselves.',
-    year: '2026',
-    role: 'Solo',
-    stack: ['TypeScript', 'Three.js', 'WebGL 2', 'Vite', 'Web Audio'],
-    highlights: [
-      'Inspired by Townscaper, on the same kind of organic, curving grid.',
-      'A full day every ten minutes, with rainbows, storms, northern lights and a train you can ride.',
-      'The soundscape is made in code, and one link carries the whole town.',
-    ],
-    links: [
-      { label: 'Play', href: 'https://cloudbay.peter-present.xyz/' },
-      { label: 'Source', href: `${GH}/townscaper` },
-    ],
-    image: {
-      src: '/work/cloud-bay.webp',
-      alt: 'Two views of a colourful town standing in the sea: at sunrise with a train alongside, and at night with lit windows under the Milky Way.',
-      width: 1440,
-      height: 630,
     },
   },
   {

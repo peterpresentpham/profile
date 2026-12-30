@@ -1,5 +1,17 @@
 # To do
 
+## Urgent
+
+Peter will write the first two; do not draft or change them without being asked.
+
+- **Positioning line** (`profile.role`): say what sets the work apart, not only the field.
+- **"How I work" on the home page**: about three principles, each backed by a project on the page.
+
+Suggested, not decided yet:
+
+- **my-agent case study**: show an excerpt of a real report, run on a public repo. The other projects have live links.
+- **"What I learned"** in each case study: one or two sentences, from Peter's own words.
+
 ## Portfolio (home page and /work, started 2026-12-02)
 
 - **No CV and no work history on the site, on purpose (decided 2026-12-02).** The CV carries a phone number, address and
@@ -39,6 +51,8 @@
   Retake them when the sites change.
   `cloud-bay.webp` (2026-12-23) joins two photos from the `townscaper` repo, `artifacts/gioi-thieu/anh/01-binh-minh.jpg` and
   `15-ngan-ha.jpg`, cropped to the town.
+  `cloud-bay-day.mp4` (2026-12-30, 12 s, no sound) was rendered frame by frame from the game's working copy of that day,
+  with the recording scripts in `artifacts/gioi-thieu/script` as a base: the time of day and the building are sped up.
 - **Recovery wallet numbers** come from chapter 5 of the thesis (`experiment-web`, `MasterThesisView/chapter5/code.ts`).
 - **Social images** are drawn by `app/og/[slug]/route.tsx` with the fonts and pictures in `assets/og/` (Inter, which has
   Vietnamese letters). The home one shows Cloud Bay at sunrise and Fantasy World in year 1000.

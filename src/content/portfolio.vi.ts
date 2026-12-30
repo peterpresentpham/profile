@@ -2,6 +2,8 @@
 // its key here too; tests/unit.test.ts fails on a text with no translation and on a key nothing uses any more.
 
 export const vi: Record<string, string> = {
+  'A colourful town builds itself in the sea, house by house. A train passes at sunset, then the windows light up under the Milky Way.':
+    'Một thị trấn nhiều màu tự mọc lên giữa biển, từng ngôi nhà một. Đoàn tàu chạy qua lúc hoàng hôn, rồi các ô cửa sáng đèn dưới dải Ngân Hà.',
   'Software engineer: full-stack web, backend systems and data':
     'Kỹ sư phần mềm: web full-stack, hệ thống backend và dữ liệu',
   'I build web systems end to end: Postgres schemas, APIs, interfaces, background jobs, CI and deploys.':

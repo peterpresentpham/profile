@@ -8,12 +8,12 @@ import ProjectCardList from './ProjectCardList';
 import { accentStyle } from './theme';
 import { A, Diagram, Picture, SectionHeading, Shell, Tags } from './parts';
 
-function ProjectCard({ p, n, lang }: { p: Project; n: number; lang: Lang }) {
+function ProjectCard({ p, n, wide, lang }: { p: Project; n: number; wide?: boolean; lang: Lang }) {
   const caseStudy = p.caseStudy ? localPath(lang, `/work/${p.slug}`) : null;
   return (
     <article
       style={accentStyle(p.slug)}
-      className={`group border-pf-line border-t-pf-accent bg-pf-surface hover:border-pf-accent/50 focus-within:border-pf-accent/50 relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-t-[3px] motion-safe:transition-colors ${p.featured ? 'sm:col-span-2' : ''} ${styles.frame}`}
+      className={`group border-pf-line border-t-pf-accent bg-pf-surface hover:border-pf-accent/50 focus-within:border-pf-accent/50 relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-t-[3px] motion-safe:transition-colors ${wide ? 'sm:col-span-2' : ''} ${styles.frame}`}
     >
       {!p.image && p.cover && <Diagram d={p.cover} cover />}
       {p.image && (
@@ -22,7 +22,7 @@ function ProjectCard({ p, n, lang }: { p: Project; n: number; lang: Lang }) {
           className="border-pf-line aspect-[16/7] w-full border-b object-cover object-top"
         />
       )}
-      <div className={`flex grow flex-col ${p.featured ? 'p-6' : 'p-5'}`}>
+      <div className={`flex grow flex-col ${wide ? 'p-6' : 'p-5'}`}>
         <div className="text-pf-muted mb-3 flex items-baseline justify-between gap-4 font-mono text-xs">
           <span>{String(n).padStart(2, '0')}</span>
           {p.year && <span>{p.year}</span>}
@@ -118,6 +118,8 @@ export default function Home({ lang }: { lang: Lang }) {
   const { profile, projects, otherWork, writing, skills } = portfolio(lang);
   // Featured projects first, full width; the rest follow two to a row.
   const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+  // An odd last card has no neighbour, so it takes the whole row too.
+  const alone = projects.filter((p) => !p.featured).length % 2 === 1;
   const contactLinks = [
     { label: t.email, href: `mailto:${profile.email}` },
     { label: 'GitHub', href: profile.links.github },
@@ -167,7 +169,13 @@ export default function Home({ lang }: { lang: Lang }) {
         <SectionHeading id="work">{t.selectedWork}</SectionHeading>
         <ProjectCardList>
           {ordered.map((p, i) => (
-            <ProjectCard key={p.slug} p={p} n={i + 1} lang={lang} />
+            <ProjectCard
+              key={p.slug}
+              p={p}
+              n={i + 1}
+              wide={p.featured || (alone && i === ordered.length - 1)}
+              lang={lang}
+            />
           ))}
         </ProjectCardList>
       </section>

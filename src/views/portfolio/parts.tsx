@@ -264,6 +264,29 @@ export function Picture({
     />
   );
   if (!animation) return still;
+  if (animation.src.endsWith('.mp4'))
+    return (
+      // With reduced motion no source matches, so only the poster shows.
+      <video
+        autoPlay
+        muted
+        loop
+        playsInline
+        disablePictureInPicture
+        poster={img.src}
+        width={animation.width}
+        height={animation.height}
+        role="img"
+        aria-label={animation.alt ?? img.alt}
+        className={className}
+      >
+        <source
+          media="(prefers-reduced-motion: no-preference)"
+          src={animation.src}
+          type="video/mp4"
+        />
+      </video>
+    );
   return (
     <picture>
       <source
