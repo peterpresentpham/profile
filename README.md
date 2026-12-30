@@ -7,7 +7,7 @@ My personal site and portfolio: selected projects with case studies, plus contac
 - `/legacy`: the previous site, an interactive room.
 - `/llms.txt`, `/llms-full.txt`: the portfolio as Markdown for AI agents.
 
-All portfolio text lives in `src/content/portfolio.ts`; the views in `src/views/portfolio/` only lay it out.
+All portfolio text lives in `src/content/` (`portfolio.ts` in English, `portfolio.vi.ts` in Vietnamese); the views in `src/views/portfolio/` only lay it out.
 
 ## Run locally
 

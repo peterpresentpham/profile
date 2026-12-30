@@ -6,24 +6,32 @@
   photo; the Contact section asks people to email for it instead. Do not add a CV file or an Experience section.
   Exception (decided 2026-12-07): one card for the TeenCare mentor platform, named, under Selected work, with a case
   study at /work/teencare. Every claim in it is mapped to a file or commit in `teencare-mentor-applicant` in my private
-  notes (`my-stuff/personal-docs/teencare/portfolio-case-study-draft.ts`, top comment). Left out on purpose: new market
+  notes (`my-stuff/private/teencare/portfolio-case-study-draft.ts`, top comment). Left out on purpose: new market
   names, and open security work (credential rotation, tenant-aware authorization).
 - **TeenCare card numbers** (2026-12-07). The repo is private, so no link can back them; re-measure before changing them.
-  Git (`teencare-mentor-applicant`): 285 commits by me, 2026-09-15 to 2026-12-07, second of 10+ authors.
+  Git (`teencare-mentor-applicant`): 20 OpenAPI files on `main` at `a8f4ae65` (2026-12-29). The commit count and rank were
+  taken off the card on 2026-12-30; do not add them back.
   Absolute volumes from the production DB stay out of this repo (it is public); they are in my private notes
-  (`my-stuff/personal-docs/teencare/portfolio-numbers.md`). The card keeps only structure and ratios, from the `mentor-applicant` schema (read-only): 14 lifecycle states and 39 distinct
+  (`my-stuff/private/teencare/portfolio-numbers.md`). The card keeps only structure and ratios, from the `mentor-applicant` schema (read-only): 14 lifecycle states and 39 distinct
   transitions in `mentor_state_transitions`; 59% of transitions have actor SYSTEM; median 9.9 days from
   APPLICATION_SUBMITTED to ACTIVE. Lifecycle code: most commits are mine.
   "11 of 45 mentors" comes from the design lead's public case study
   (https://dyanvu2026.framer.website/projects/teencarementorportal). Job queue, dedupe, payroll modules, Neon → Supabase
   scripts, 30 migrations and ~60 `docs/changes/*/impact.md` are mine per git; details in my private notes
-  (`my-stuff/personal-docs/teencare/system-map.md`, section 6).
+  (`my-stuff/private/teencare/system-map.md`, section 6).
 - **TeenCare diagrams** (2026-12-07). Five inline SVG diagrams (`Section.diagram`, drawn by `Diagram` in
   `src/views/portfolio/parts.tsx`): context, architecture, notice queue, mentor lifecycle, pay. All simplified and
   without internal names. Sources: `teencare-mentor-applicant` (railway*.toml, `packages/core/src/db/schema.ts` lifecycle
-  enum, worker stages) and the company architecture notes (`my-stuff/personal-docs/teencare/architecture-overview.md`).
+  enum, worker stages) and the company architecture notes (`my-stuff/private/teencare/architecture-overview.md`).
   The "company platform" box is drawn as a black box on purpose: I did not build it. No product screenshots: they would
   show internal UI and mentor data; add one only with TeenCare's OK and blurred data.
+- **TeenCare: three more diagrams** (2026-12-30): moving a session, a booking across two systems, the order of the pay
+  questions. Drawn from my notes (`my-stuff/knowledge/so-do.md`) and checked in the code: `sessions/operations-service.ts`,
+  `sessions/matching-booking.ts`, `payroll/one-to-one-pay.ts`, migration `0026`. Git shows teammates wrote most of these, so
+  the page says so under "What I built". Left out on purpose: rates, thresholds and table names. Three older
+  claims about the boundary between services were softened at the same time to match the code.
+- **my-agent case study** (2026-12-30). From the public repo at commit 2026-12-20: README, `docs/agents/*.md`, the skills and
+  scripts; the reasons also from `docs/plans/flow-analyst.md` and `PROTOTYPE.md` (removed on 2026-12-20, in git history). 114 tests = the test functions in `scripts/test_*` (101 Python, 13 Node), counted, not run.
 - **Decipher source.** The repo is private, so the case study has no "View source" link. Make it public or leave it.
 - **NestJS backend.** `github.com/peterpresentpham/nestjs-project` is private or gone, so it was removed from the
   portfolio and from the room's computer drawer. Bring it back if the repo is made public.
@@ -32,8 +40,8 @@
   `cloud-bay.webp` (2026-12-23) joins two photos from the `townscaper` repo, `artifacts/gioi-thieu/anh/01-binh-minh.jpg` and
   `15-ngan-ha.jpg`, cropped to the town.
 - **Recovery wallet numbers** come from chapter 5 of the thesis (`experiment-web`, `MasterThesisView/chapter5/code.ts`).
-- **Social images** are drawn by `app/og/[slug]/route.tsx`; its font has Latin letters only, so a title with Vietnamese
-  diacritics needs `ogTitle`.
+- **Social images** are drawn by `app/og/[slug]/route.tsx` with the fonts and pictures in `assets/og/` (Inter, which has
+  Vietnamese letters). The home one shows Cloud Bay at sunrise and Fantasy World in year 1000.
 
 ## Content
 

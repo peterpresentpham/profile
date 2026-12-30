@@ -18,18 +18,22 @@ When rules conflict:
 
 The site has two independent parts. Do not merge them into shared abstractions.
 
-- **Portfolio** (`/`, `/work/[slug]`, the 404 page, `/og/[slug]` social images): `src/views/portfolio/`, server
-  components. The one exception is `ProjectCardList.tsx` (the pointer spotlight); ask before adding more client JS.
-  All its text lives in `src/content/portfolio.ts`; the views only lay it out. For a project there:
-  - `caseStudy` gives it a page, a social image and a sitemap entry automatically.
-  - `featured` makes its home card full width; the others share a two-column grid.
-  - `image` replaces the `cover` drawing on the card.
-  - `highlights` also appear in the Markdown for AI agents (`/llms-full.txt`).
+- **Portfolio** (`src/views/portfolio/`): `/`, `/work/[slug]`, both again under `/vi`, the 404 page and the
+  `/og/[slug]` social images.
+  - Server components only, except `ProjectCardList.tsx` (the pointer spotlight). Ask before adding more client JS.
+  - All text lives in `src/content/`; the views only lay it out. `portfolio.ts` is the English text, `portfolio.vi.ts`
+    maps each English text to Vietnamese, `ui.ts` is the interface text in both languages.
+  - Fields of a project in `portfolio.ts`:
+    - `caseStudy` gives it a page, a social image and a sitemap entry in both languages.
+    - `featured` makes its home card full width; the others share a two-column grid.
+    - `image` replaces the `cover` drawing on the card.
+    - `highlights` show on the card and in the Markdown for AI agents (`/llms-full.txt`, `/work/[slug]/llms.txt`).
 - **The room** (`/legacy`, the previous site): an imperative engine in `src/views/room/`, `src/views/outside/` and
   `src/views/shared/`. Its files are deliberately compact and start with
   `/* eslint-disable */`. Keep their style; do not refactor them into React.
-- Keep route files in `app/` thin: metadata and composition only. Page metadata goes through
-  `src/configs/pageMetadata.ts`; site-wide values live in `src/configs/siteMetadata.ts`.
+- Keep route files in `app/` thin: metadata and composition only. Portfolio pages get their metadata and structured data
+  from `src/views/portfolio/seo.ts`, which builds on `src/configs/pageMetadata.ts`; site-wide values live in
+  `src/configs/siteMetadata.ts`.
 
 ---
 
@@ -38,7 +42,6 @@ The site has two independent parts. Do not merge them into shared abstractions.
 **Components**
 
 - One responsibility per file; small helpers may sit next to the component that uses them.
-- Server Components by default; add `'use client'` only for hooks, browser APIs or interactivity.
 
 **Imports**
 
@@ -52,7 +55,10 @@ The site has two independent parts. Do not merge them into shared abstractions.
 
 **Text and content**
 
-- The site is in English. Comments, JSDoc and TODOs are in English too.
+- The portfolio is in English and Vietnamese. The room, the 404 page and the `llms.txt` files are English only.
+- When you add or change a text in `portfolio.ts`, update `portfolio.vi.ts` in the same change. Names and terms that stay
+  the same go in its `sameInVietnamese` list; a unit test fails on a text that is in neither.
+- Write comments, JSDoc and TODOs in English.
 - Comments explain intent, constraints and non-obvious decisions; do not repeat the code.
 - Every claim on the portfolio must be checkable: numbers and features come from the linked repo, its docs or the
   thesis, never from guesses. Record where a new number comes from in `docs/todo.md`.
@@ -85,6 +91,7 @@ npx prettier --check <changed files>
 
 - Run Prettier only on the files you changed, and never (nor `npm run format`) on `src/views/room/`,
   `src/views/outside/` or `src/views/shared/`: it rewrites thousands of lines of the compact engine code.
+- Ask before running `npm run build`, as for tests: it is slow and heavy.
 - Report failures as they are; do not claim a check you did not run.
 
 ---
@@ -122,8 +129,10 @@ npx prettier --check <changed files>
   and put it all in one single commit. Check `git status` first and ask before committing anything that looks like a
   secret or a stray file.
 - Write commit messages in English, at most 3 short sentences including the subject (trailers do not count).
-- Commit messages follow Conventional Commits (`feat:`, `fix:` …); the `commit-msg` hook checks it, and `pre-commit`
-  runs `tsc` and `eslint`.
+- Commit messages follow Conventional Commits (`feat:`, `fix:` …); the `commit-msg` hook checks it.
+- The `pre-commit` hook runs `tsc` and `eslint --fix`. Its fixes are not part of the commit, so check `git status`
+  afterwards.
+- Pushing to `main` deploys the live site (Vercel).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

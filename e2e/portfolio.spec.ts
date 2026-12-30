@@ -64,3 +64,17 @@ test('every portfolio page has its own social image, and it is a PNG', async ({
     expect(res.headers()['content-type']).toContain('image/png');
   }
 });
+
+test('the Vietnamese pages mirror the English ones and link back', async ({ page }) => {
+  for (const path of ['', '/work/recovery-wallet']) {
+    await page.goto(`/vi${path}`);
+    await expect(page.locator('.pf')).toHaveAttribute('lang', 'vi');
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(
+      `${ORIGIN}/vi${path}`
+    );
+    expect(await page.locator('link[hreflang="en"]').getAttribute('href')).toBe(ORIGIN + path);
+    await page.getByRole('link', { name: 'English' }).click();
+    await expect(page).toHaveURL(new RegExp(`${path || '/'}$`));
+    await expect(page.locator('.pf')).toHaveAttribute('lang', 'en');
+  }
+});

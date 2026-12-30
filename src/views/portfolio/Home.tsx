@@ -1,21 +1,15 @@
 import Link from 'next/link';
-import { otherWork, profile, projects, skills, writing, type Project } from 'src/content/portfolio';
+import { localPath, type Lang } from 'src/configs/lang';
+import { portfolio } from 'src/content/localize';
+import type { Project } from 'src/content/portfolio';
+import { ui } from 'src/content/ui';
 import styles from './ProjectCard.module.css';
 import ProjectCardList from './ProjectCardList';
 import { accentStyle } from './theme';
 import { A, Diagram, Picture, SectionHeading, Shell, Tags } from './parts';
 
-const contactLinks = [
-  { label: 'Email', href: `mailto:${profile.email}` },
-  { label: 'GitHub', href: profile.links.github },
-  { label: 'LinkedIn', href: profile.links.linkedin },
-];
-
-// Featured projects first, full width; the rest follow two to a row.
-const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
-
-function ProjectCard({ p, n }: { p: Project; n: number }) {
-  const caseStudy = p.caseStudy ? `/work/${p.slug}` : null;
+function ProjectCard({ p, n, lang }: { p: Project; n: number; lang: Lang }) {
+  const caseStudy = p.caseStudy ? localPath(lang, `/work/${p.slug}`) : null;
   return (
     <article
       style={accentStyle(p.slug)}
@@ -58,7 +52,7 @@ function ProjectCard({ p, n }: { p: Project; n: number }) {
           ))}
         </ul>
         <div className="mt-auto pt-5">
-          <Tags items={p.stack} />
+          <Tags items={p.stack} lang={lang} />
         </div>
         {(caseStudy || p.links.length > 0) && (
           <p className="mt-5 flex flex-wrap gap-x-5 gap-y-6 font-mono text-sm">
@@ -67,7 +61,7 @@ function ProjectCard({ p, n }: { p: Project; n: number }) {
                 href={caseStudy}
                 className="group/study text-pf-accent relative z-10 -my-3 py-3 hover:underline focus-visible:underline"
               >
-                Read the case study{' '}
+                {ui(lang).readCaseStudy}{' '}
                 <span className="inline-block motion-safe:transition-transform motion-safe:group-hover/study:translate-x-0.5 motion-safe:group-focus-visible/study:translate-x-0.5">
                   →
                 </span>
@@ -77,6 +71,7 @@ function ProjectCard({ p, n }: { p: Project; n: number }) {
               <A
                 key={l.href}
                 href={l.href}
+                lang={lang}
                 className="text-pf-muted hover:text-pf-text relative z-10 -my-3 py-3"
               >
                 {l.label}
@@ -89,7 +84,13 @@ function ProjectCard({ p, n }: { p: Project; n: number }) {
   );
 }
 
-function LinkRows({ rows }: { rows: { label: string; href: string; note: string }[] }) {
+function LinkRows({
+  rows,
+  lang,
+}: {
+  rows: { label: string; href: string; note: string }[];
+  lang: Lang;
+}) {
   return (
     <ul className="divide-pf-line border-pf-line divide-y border-y">
       {rows.map((r) => (
@@ -97,6 +98,7 @@ function LinkRows({ rows }: { rows: { label: string; href: string; note: string 
           <A
             href={r.href}
             arrow={false}
+            lang={lang}
             className="hover:text-pf-accent flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
           >
             <span>
@@ -111,21 +113,30 @@ function LinkRows({ rows }: { rows: { label: string; href: string; note: string 
   );
 }
 
-export default function Home() {
+export default function Home({ lang }: { lang: Lang }) {
+  const t = ui(lang);
+  const { profile, projects, otherWork, writing, skills } = portfolio(lang);
+  // Featured projects first, full width; the rest follow two to a row.
+  const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+  const contactLinks = [
+    { label: t.email, href: `mailto:${profile.email}` },
+    { label: 'GitHub', href: profile.links.github },
+    { label: 'LinkedIn', href: profile.links.linkedin },
+  ];
   return (
-    <Shell>
+    <Shell lang={lang}>
       <section aria-labelledby="intro" className="mb-16">
-        <p className="text-pf-accent mb-4 font-mono text-sm">Hi, my name is</p>
+        <p className="text-pf-accent mb-4 font-mono text-sm">{t.hello}</p>
         <h1 id="intro" className="text-pf-text text-4xl font-bold tracking-tight sm:text-5xl">
           {profile.name}
         </h1>
         <p className="text-pf-muted mt-3 font-mono text-sm">
-          but you can call me <span className="text-pf-accent">{profile.nickname}</span>
+          {t.callMe} <span className="text-pf-accent">{profile.nickname}</span>
         </p>
         <p className="text-pf-muted mt-3 text-lg sm:text-xl">{profile.role}</p>
         <div className="mt-8 max-w-2xl space-y-4 leading-relaxed">
-          {profile.intro.map((t) => (
-            <p key={t}>{t}</p>
+          {profile.intro.map((text) => (
+            <p key={text}>{text}</p>
           ))}
         </div>
         <p className="text-pf-muted mt-6 flex items-center gap-2 font-mono text-sm">
@@ -139,6 +150,7 @@ export default function Home() {
             <A
               key={l.href}
               href={l.href}
+              lang={lang}
               className={
                 i === 0
                   ? 'border-pf-accent bg-pf-accent text-pf-bg hover:bg-pf-accent/85 rounded border px-4 py-2'
@@ -152,26 +164,26 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="work" className="mb-24">
-        <SectionHeading id="work">Selected work</SectionHeading>
+        <SectionHeading id="work">{t.selectedWork}</SectionHeading>
         <ProjectCardList>
           {ordered.map((p, i) => (
-            <ProjectCard key={p.slug} p={p} n={i + 1} />
+            <ProjectCard key={p.slug} p={p} n={i + 1} lang={lang} />
           ))}
         </ProjectCardList>
       </section>
 
       <section aria-labelledby="other" className="mb-24">
-        <SectionHeading id="other">Other work</SectionHeading>
-        <LinkRows rows={otherWork} />
+        <SectionHeading id="other">{t.otherWork}</SectionHeading>
+        <LinkRows rows={otherWork} lang={lang} />
       </section>
 
       <section aria-labelledby="writing" className="mb-24">
-        <SectionHeading id="writing">Writing</SectionHeading>
-        <LinkRows rows={writing} />
+        <SectionHeading id="writing">{t.nav.writing}</SectionHeading>
+        <LinkRows rows={writing} lang={lang} />
       </section>
 
       <section aria-labelledby="skills" className="mb-24">
-        <SectionHeading id="skills">Skills</SectionHeading>
+        <SectionHeading id="skills">{t.nav.skills}</SectionHeading>
         <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-[10rem_1fr]">
           {skills.map((s) => (
             <div key={s.group} className="contents">
@@ -183,20 +195,20 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="contact">
-        <SectionHeading id="contact">Contact</SectionHeading>
+        <SectionHeading id="contact">{t.nav.contact}</SectionHeading>
         <p className="max-w-2xl leading-relaxed">
-          The fastest way to reach me is email:{' '}
+          {t.reachMe}{' '}
           <A href={`mailto:${profile.email}`} className="text-pf-accent hover:underline">
             {profile.email}
           </A>
-          . For my CV and work history, send me a line and I&apos;ll reply with it. I&apos;m also
-          happy to walk through any of these projects in more depth.
+          . {t.askForCv}
         </p>
         <p className="mt-6 flex flex-wrap gap-3 font-mono text-sm">
           {contactLinks.slice(1).map((l) => (
             <A
               key={l.href}
               href={l.href}
+              lang={lang}
               className="border-pf-line hover:border-pf-accent hover:text-pf-accent rounded border px-4 py-2"
             >
               {l.label}

@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
-import { pageMetadata } from 'src/configs/pageMetadata';
 import { caseStudies } from 'src/content/portfolio';
 import CaseStudy from 'src/views/portfolio/CaseStudy';
+import { JsonLd } from 'src/views/portfolio/JsonLd';
+import { caseStudyJsonLd, caseStudyMetadata, findStudy } from 'src/views/portfolio/seo';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -13,25 +14,17 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { slug } = await params;
-  const p = caseStudies.find((c) => c.slug === slug);
-  if (!p) return {};
-  return pageMetadata({
-    title: `${p.title} — Peter Present`,
-    description: p.tagline,
-    path: `/work/${p.slug}`,
-    image: {
-      url: `/og/${p.slug}`,
-      width: 1200,
-      height: 630,
-      alt: `${p.title}: a case study by Peter Present`,
-    },
-  });
+  const p = findStudy('en', (await params).slug);
+  return p ? caseStudyMetadata('en', p) : {};
 }
 
 export default async function Page({ params }: Props) {
-  const { slug } = await params;
-  const p = caseStudies.find((c) => c.slug === slug);
+  const p = findStudy('en', (await params).slug);
   if (!p) notFound();
-  return <CaseStudy p={p} />;
+  return (
+    <>
+      <JsonLd data={caseStudyJsonLd('en', p)} />
+      <CaseStudy p={p} lang="en" />
+    </>
+  );
 }

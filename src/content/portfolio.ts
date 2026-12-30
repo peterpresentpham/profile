@@ -70,6 +70,8 @@ export type Section = {
   pre?: string;
   code?: Code;
   image?: Image;
+  /** Shown last, e.g. a live version of what the section describes. */
+  links?: Link[];
   /** Drawn after the paragraphs. */
   diagram?: Diagram;
 };
@@ -81,8 +83,6 @@ export type TradeOff = { decision: string; why: string; gain: string; cost: stri
 export type Project = {
   slug: string;
   title: string;
-  /** Title for the social image, when \`title\` has characters its font lacks (the OG renderer has Latin only). */
-  ogTitle?: string;
   /** One line under the title: what it is. */
   tagline: string;
   /** Only when known for sure. */
@@ -174,7 +174,7 @@ export const projects: Project[] = [
     tagline:
       'Recruiting, scheduling and payroll for the mentors of an online education company, in production.',
     year: '2026 – now',
-    role: 'Full-stack engineer; second-largest contributor (285 commits) of 10+',
+    role: 'Full-stack engineer',
     stack: [
       'TypeScript',
       'Next.js',
@@ -200,7 +200,7 @@ export const projects: Project[] = [
       metrics: [
         { value: '6', label: 'deployable services from one monorepo' },
         { value: '160+', label: 'forward-only SQL migrations' },
-        { value: '19', label: 'versioned OpenAPI contracts' },
+        { value: '20', label: 'versioned OpenAPI contracts' },
         { value: '14 / 39', label: 'mentor lifecycle states and audited transitions' },
       ],
       sections: [
@@ -214,7 +214,7 @@ export const projects: Project[] = [
         {
           heading: 'Where it fits',
           body: [
-            'The company runs two platforms. Other teams build the one for sales, subscriptions and families. My team builds the mentor platform, which owns everything about mentors, classes and sessions. The two talk only over HTTP contracts, never through each other’s database.',
+            'The company runs two platforms. Other teams build the one for sales, subscriptions and families. My team builds the mentor platform, which owns everything about mentors, classes and sessions. The two talk mostly over HTTP contracts. They still share one Postgres, each with its own schemas, and in a few recorded places one reads or writes the other’s tables directly.',
           ],
           diagram: {
             id: 'tc-context',
@@ -342,7 +342,7 @@ export const projects: Project[] = [
           ],
           diagram: {
             id: 'tc-arch',
-            alt: 'Architecture diagram. The mentor portal and the staff admin both call the applicant API and the LMS API, which talk to each other over HTTP. Other services reach the LMS API over HTTP only. The applicant API owns the recruitment schema and the LMS API owns the learning schema; a migrator alone changes the learning schema. One worker claims jobs from the learning schema and drives Google Calendar and Meet, email and the in-app bell.',
+            alt: 'Architecture diagram. The mentor portal and the staff admin both call the applicant API and the LMS API, which talk to each other over HTTP. Other services call the LMS API over HTTP. The applicant API owns the recruitment schema and the LMS API owns the learning schema; a migrator alone changes the learning schema. One worker claims jobs from the learning schema and drives Google Calendar and Meet, email and the in-app bell.',
             caption: 'Six services: two frontends, two APIs, the migrator and the worker.',
             width: 760,
             height: 420,
@@ -454,7 +454,7 @@ export const projects: Project[] = [
               { from: 'admin', to: 'appApi' },
               { from: 'admin', to: 'lmsApi' },
               { from: 'appApi', to: 'lmsApi', both: true },
-              { from: 'others', to: 'lmsApi', label: 'HTTP only', labelAt: [515, 112] },
+              { from: 'others', to: 'lmsApi', label: 'HTTP', labelAt: [515, 112] },
               { from: 'appApi', to: 'recDb' },
               { from: 'lmsApi', to: 'lmsDb' },
               { from: 'migrator', to: 'lmsDb', label: 'DDL', labelAt: [515, 246] },
@@ -473,8 +473,8 @@ export const projects: Project[] = [
         {
           heading: 'One owner per database',
           points: [
-            'Each service connects only to the data it owns. Reads and writes across domains go through an HTTP contract owned by the other service, keyed by stable ids.',
-            'A CI check fails the build when a service gains direct access to another service’s database.',
+            'Each service owns its data. The rule for reads and writes across domains is an HTTP contract owned by the other service, keyed by stable ids; the few direct ones left are exceptions to remove.',
+            'A script that runs in CI lists code that reaches data it should not. It still reports older cases, which are being cleaned up.',
             'Only a dedicated migrator holds the right to change the schema. It applies the ordered migrations once and exits; the other services wait until the migration they need exists, so services can deploy in any order.',
             'The schema location comes from configuration, so moving the data to a new Postgres provider, or running two environments side by side, was a configuration change.',
           ],
@@ -614,7 +614,7 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
         {
           heading: 'A session, end to end',
           body: [
-            'Each step writes facts, and the next step reads them. No step calls an outside service in the middle of a user request.',
+            'Each step writes facts, and the next step reads them. Calendar and evidence work runs in background jobs, so a slow Google call does not hold up the person who made the schedule.',
           ],
           flow: [
             {
@@ -649,10 +649,221 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
           ],
         },
         {
+          heading: 'Moving a session when two people edit it',
+          body: [
+            'Parents, mentors and staff can all change the same session, sometimes in the same minute, and people click twice. So every change is a command that follows the same steps inside one database transaction.',
+          ],
+          diagram: {
+            id: 'tc-move',
+            alt: 'Steps of moving a session. The request carries a one-time key. Inside one transaction, the command log checks whether the key was seen, the session row is locked and its version checked, then the old session is cancelled and the new one created, and a trigger adds a row to the calendar queue. A key seen before gets the first answer again. A changed version gets a conflict. After the commit, a worker updates Google Calendar.',
+            caption: 'Everything in the green frame is saved together, or not at all.',
+            width: 760,
+            height: 320,
+            groups: [{ label: 'one transaction', x: 192, y: 8, w: 558, h: 190, tone: 'accent' }],
+            nodes: [
+              {
+                id: 'req',
+                label: 'Move request',
+                sub: 'with a one-time key',
+                x: 10,
+                y: 40,
+                w: 160,
+                h: 52,
+              },
+              {
+                id: 'log',
+                label: 'Command log',
+                sub: 'seen this key before?',
+                x: 205,
+                y: 40,
+                w: 165,
+                h: 52,
+              },
+              {
+                id: 'lock',
+                label: 'Lock the session',
+                sub: 'is the version the same?',
+                x: 390,
+                y: 40,
+                w: 165,
+                h: 52,
+              },
+              {
+                id: 'write',
+                label: 'Save the change',
+                sub: 'cancel old, create new',
+                x: 575,
+                y: 40,
+                w: 165,
+                h: 52,
+                tone: 'accent',
+              },
+              {
+                id: 'queue',
+                label: 'Calendar queue',
+                sub: 'row added by a trigger',
+                x: 575,
+                y: 130,
+                w: 165,
+                h: 52,
+                tone: 'accent',
+              },
+              {
+                id: 'again',
+                label: 'Same answer again',
+                sub: 'nothing happens twice',
+                x: 205,
+                y: 245,
+                w: 165,
+                h: 52,
+                tone: 'muted',
+              },
+              {
+                id: 'conflict',
+                label: 'Conflict',
+                sub: 'reload and decide again',
+                x: 390,
+                y: 245,
+                w: 165,
+                h: 52,
+                tone: 'muted',
+              },
+              {
+                id: 'worker',
+                label: 'Worker',
+                sub: 'updates Google Calendar',
+                x: 575,
+                y: 245,
+                w: 165,
+                h: 52,
+              },
+            ],
+            edges: [
+              { from: 'req', to: 'log' },
+              { from: 'log', to: 'lock' },
+              { from: 'lock', to: 'write' },
+              { from: 'write', to: 'queue' },
+              { from: 'log', to: 'again', label: 'seen', labelAt: [287, 150] },
+              { from: 'lock', to: 'conflict', label: 'changed', labelAt: [472, 150] },
+              { from: 'queue', to: 'worker', label: 'after commit', labelAt: [657, 222] },
+            ],
+          },
+          points: [
+            'The key stops a double click from creating two sessions. The version stops one person from silently overwriting another.',
+            'Checking for a free slot first is not enough, because two requests can both see it free. A database constraint refuses two overlapping sessions for one mentor.',
+            'The calendar row is written with the session, so a change can never be saved and its calendar update forgotten. Google shows it a little later.',
+          ],
+        },
+        {
+          heading: 'One booking, two systems',
+          body: [
+            'A trial session between a mentor and a family lives in both platforms, and no transaction can cover both. The booking therefore goes step by step, and each way it can stop has a defined result.',
+          ],
+          diagram: {
+            id: 'tc-booking',
+            alt: 'Booking across two systems. The mentor platform first holds the slot, then asks the core service to confirm. If core accepts, the Meet room is created and its link sent to core. If core refuses, the hold is released. If core does not answer, the hold stays and the same request can be sent again with the same key.',
+            caption:
+              'A refusal and a silence are handled differently: after a silence, core may have saved the booking.',
+            width: 760,
+            height: 365,
+            groups: [
+              { label: 'mentor platform', x: 20, y: 15, w: 310, h: 335, tone: 'accent' },
+              { label: 'company platform (other teams)', x: 440, y: 15, w: 300, h: 95 },
+            ],
+            nodes: [
+              {
+                id: 'hold',
+                label: 'Hold the slot',
+                sub: 'the mentor is blocked at that time',
+                x: 40,
+                y: 45,
+                w: 270,
+                h: 48,
+                tone: 'accent',
+              },
+              {
+                id: 'core',
+                label: 'Confirm the booking',
+                sub: 'core service',
+                x: 460,
+                y: 45,
+                w: 260,
+                h: 48,
+                tone: 'muted',
+              },
+              {
+                id: 'room',
+                label: 'Create the Meet room',
+                sub: 'then send its link to core',
+                x: 40,
+                y: 130,
+                w: 270,
+                h: 48,
+              },
+              {
+                id: 'release',
+                label: 'Release the slot',
+                sub: 'the time is free again',
+                x: 40,
+                y: 205,
+                w: 270,
+                h: 48,
+              },
+              {
+                id: 'keep',
+                label: 'Keep the hold',
+                sub: 'retry continues where it stopped',
+                x: 40,
+                y: 280,
+                w: 270,
+                h: 56,
+              },
+            ],
+            edges: [
+              { from: 'hold', to: 'core', label: 'confirm?' },
+              {
+                from: 'core',
+                to: 'room',
+                label: 'accepted',
+                labelAt: [420, 154],
+                via: [[510, 154]],
+              },
+              {
+                from: 'core',
+                to: 'release',
+                label: 'refused',
+                labelAt: [420, 229],
+                via: [[565, 229]],
+              },
+              {
+                from: 'core',
+                to: 'keep',
+                label: 'no answer',
+                labelAt: [420, 297],
+                via: [[620, 297]],
+                dashed: true,
+              },
+              {
+                from: 'keep',
+                to: 'core',
+                label: 'same key',
+                labelAt: [420, 322],
+                via: [[675, 322]],
+                dashed: true,
+              },
+            ],
+          },
+          points: [
+            'The hold comes first, so nobody else can take the mentor while core is deciding.',
+            'Undoing a finished step because a later one failed is a compensating action, the idea behind the saga pattern.',
+          ],
+        },
+        {
           heading: 'The mentor lifecycle',
           body: [
             'The mentor lifecycle has 14 states in use and 39 allowed transitions. One function performs every move: it updates the mentor, writes a transition and an event in one transaction, needs a reason, and never lets an AI recommendation change a state on its own. I added the rule that limits where each onboarding state can be entered from.',
             'About 60% of transitions happen without staff action, and the median applicant is ready to teach about 10 days after applying.',
+            'Becoming active also has to create the mentor in the learning system, a separate service. That job is written in the same transaction as the state change, so it cannot be forgotten. Network errors are retried; bad data stops at once and alerts staff, because retrying would not help.',
           ],
           diagram: {
             id: 'tc-lifecycle',
@@ -779,7 +990,7 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
           heading: 'Rules stored as data',
           diagram: {
             id: 'tc-pay',
-            alt: 'Data flow of mentor pay. The session with its policy version, the attendance from the roster and Meet evidence, and versioned violations feed the pay rules, one module per program. The rules produce pay lines stored as integer minor units with a currency. The mentor sees each line on the earnings page and can appeal one; staff review the appeal and adjust the pay lines.',
+            alt: 'Data flow of mentor pay. The session with its policy version, the attendance from the roster and Meet evidence, and versioned violations feed the pay rules, one module per program. The rules produce pay lines in integer minor units with a currency. The mentor sees each line on the earnings page and can appeal one; staff review the appeal and adjust the pay lines.',
             caption:
               'Green: the rule modules. Every input is a stored fact, so pay can be recomputed and explained.',
             width: 760,
@@ -886,6 +1097,87 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
           ],
         },
         {
+          heading: 'How one 1:1 session becomes an amount',
+          body: [
+            'A mentor who disagrees with a number needs to see which rule produced it. So the pay module asks its questions in a fixed order, stops at the first yes, and keeps the reason next to the amount.',
+          ],
+          diagram: {
+            id: 'tc-pay-order',
+            alt: 'Order of the pay questions for a 1:1 session. If an appeal was decided, the decided amount is paid with no deductions. If the session was cancelled, nothing is paid. If the mentor missed it, nothing is paid. If the student did not come, the no-show rate is paid. If it was taught, with proof and a report on time, the full rate is paid; otherwise nothing. The last four results then lose any deductions, which are capped per session.',
+            caption:
+              'Simplified. Right means yes, down means no. The rates come from the policy version of the session.',
+            width: 760,
+            height: 394,
+            nodes: [
+              { id: 'q1', label: 'Appeal already decided?', x: 20, y: 20, w: 235, h: 44 },
+              {
+                id: 'a1',
+                label: 'Decided amount',
+                sub: 'no deductions',
+                x: 320,
+                y: 20,
+                w: 185,
+                h: 44,
+              },
+              { id: 'q2', label: 'Session cancelled?', x: 20, y: 82, w: 235, h: 44 },
+              { id: 'a2', label: 'Nothing', sub: 'no deductions', x: 320, y: 82, w: 185, h: 44 },
+              { id: 'q3', label: 'Mentor missed it?', x: 20, y: 144, w: 235, h: 44 },
+              { id: 'a3', label: 'Nothing', x: 320, y: 144, w: 185, h: 44 },
+              { id: 'q4', label: 'Student did not come?', x: 20, y: 206, w: 235, h: 44 },
+              { id: 'a4', label: 'No-show rate', x: 320, y: 206, w: 185, h: 44 },
+              { id: 'q5', label: 'Taught, with proof and report?', x: 20, y: 268, w: 235, h: 44 },
+              {
+                id: 'a5',
+                label: 'Full rate',
+                sub: 'for the mentor’s level',
+                x: 320,
+                y: 268,
+                w: 185,
+                h: 44,
+              },
+              {
+                id: 'a6',
+                label: 'Nothing',
+                sub: 'until the proof is there',
+                x: 320,
+                y: 330,
+                w: 185,
+                h: 44,
+              },
+              {
+                id: 'minus',
+                label: 'Deductions',
+                sub: 'late, missed,\nno report;\ncapped per session',
+                x: 580,
+                y: 144,
+                w: 160,
+                h: 230,
+                tone: 'accent',
+              },
+            ],
+            edges: [
+              { from: 'q4', to: 'q5' },
+              { from: 'q3', to: 'q4' },
+              { from: 'q2', to: 'q3' },
+              { from: 'q1', to: 'q2' },
+              { from: 'q1', to: 'a1', label: 'yes' },
+              { from: 'q2', to: 'a2', label: 'yes' },
+              { from: 'q3', to: 'a3', label: 'yes' },
+              { from: 'q4', to: 'a4', label: 'yes' },
+              { from: 'q5', to: 'a5', label: 'yes' },
+              { from: 'q5', to: 'a6', label: 'no', labelAt: [222, 352], via: [[137, 352]] },
+              { from: 'a3', to: 'minus', via: [[545, 166]] },
+              { from: 'a4', to: 'minus', via: [[545, 228]] },
+              { from: 'a5', to: 'minus', via: [[545, 290]] },
+              { from: 'a6', to: 'minus', via: [[545, 352]] },
+            ],
+          },
+          points: [
+            'The calculation is a pure function: facts and policy go in, an amount and its reasons come out. The pay sheet and the appeals use the same one.',
+            'A decided appeal comes first, so a later recalculation cannot change what a person has already settled.',
+          ],
+        },
+        {
           heading: 'Built to grow',
           points: [
             'New program: rows that set capacity, duration, schedule rules and pay, not a code branch.',
@@ -910,6 +1202,9 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
         },
         {
           heading: 'What I built',
+          body: [
+            'This page describes a platform built by a team. Teammates wrote most of the scheduling commands, the booking across two systems and the pay engine. My parts are:',
+          ],
           points: [
             'The mentor notice queue, its migrations and worker stage, and the cross-repo schedule and pause notices.',
             'Most of the applicant funnel and mentor portal: the new applicant flow, training and mock-call booking, the teaching schedule with Google Calendar sync, earnings, AI-assisted session reports, lesson plans, and the portal in Vietnamese and English.',
@@ -920,6 +1215,12 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
         },
       ],
       tradeOffs: [
+        {
+          decision: 'Pay is calculated when it is read, not stored as a final number',
+          why: 'Attendance evidence can arrive hours after the session, and appeals later still.',
+          gain: 'A late fact corrects the amount by itself, and every number can be traced to its facts',
+          cost: 'A past month can still change after someone has looked at it, unless it was settled by an appeal',
+        },
         {
           decision: 'Job queues in Postgres instead of Redis or a broker',
           why: 'The jobs come from rows in the same database, and the team runs a small set of managed services.',
@@ -941,8 +1242,8 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
         {
           decision: 'HTTP contracts between services instead of shared SQL',
           why: 'A database credential lets a service skip the owner’s authorization, transactions and audit.',
-          gain: 'Each schema can change behind its contract, and the boundary is enforced in CI',
-          cost: 'More latency and more failure cases to handle; a few shared reads remain as recorded exceptions',
+          gain: 'Each schema can change behind its contract, and a CI script reports code that crosses the boundary',
+          cost: 'More latency and more failure cases to handle; a few direct reads and writes still remain',
         },
       ],
       status: {
@@ -991,10 +1292,218 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
     role: 'Solo',
     stack: ['Claude Code', 'Agent Skills', 'Markdown', 'Python', 'Node.js'],
     highlights: [
+      'Six commands, from tracing one flow to finding what a change affects beyond its diff.',
       'A script checks that every file:line citation really exists in the repo.',
       'Reviewer subagents check each result in their own context.',
     ],
     links: [{ label: 'Source', href: `${GH}/my-agent` }],
+    caseStudy: {
+      summary:
+        'my-agent is my own set of skills and subagents for Claude Code. Each command does one job I kept explaining to the AI by hand: trace how a flow runs, analyse a task, split it into phases, find what a change could break. It is installed once and works in every repo.',
+      metrics: [
+        { value: '6', label: 'commands, each for one kind of work' },
+        { value: '6', label: 'subagents behind them, 5 of which only review' },
+        { value: '114', label: 'automated tests for the scripts and the installer' },
+        { value: '3–7', label: 'phases in a plan, each about one pull request' },
+      ],
+      sections: [
+        {
+          heading: 'Why I built it',
+          body: [
+            'Every session with a coding agent used to start with writing the prompt again, and the result depended on what I remembered to ask for that day. I wanted the good instructions to stay: written once, kept in a repo, and improved whenever they fail.',
+            'So each skill has one narrow job. A large task goes through three of them in order. flow-analyst stands apart: I use it whenever I need to understand code, with or without a task.',
+          ],
+          diagram: {
+            id: 'my-agent-order',
+            alt: 'flow-analyst explains how the code runs. For a task, code-analyst writes a report, code-planner turns it into phases, each phase is coded, and impact-analyst checks it before the merge.',
+            width: 720,
+            height: 230,
+            nodes: [
+              {
+                id: 'analyst',
+                label: 'code-analyst',
+                sub: 'which approach?',
+                x: 10,
+                y: 30,
+                w: 150,
+                h: 58,
+                tone: 'accent',
+              },
+              {
+                id: 'planner',
+                label: 'code-planner',
+                sub: 'in what order?',
+                x: 200,
+                y: 30,
+                w: 150,
+                h: 58,
+                tone: 'accent',
+              },
+              {
+                id: 'code',
+                label: 'Code one phase',
+                sub: 'one pull request',
+                x: 390,
+                y: 30,
+                w: 140,
+                h: 58,
+                tone: 'muted',
+              },
+              {
+                id: 'impact',
+                label: 'impact-analyst',
+                sub: 'what could break?',
+                x: 570,
+                y: 30,
+                w: 140,
+                h: 58,
+                tone: 'accent',
+              },
+              {
+                id: 'flow',
+                label: 'flow-analyst',
+                sub: 'how does it run today?',
+                x: 285,
+                y: 145,
+                w: 170,
+                h: 58,
+                tone: 'accent',
+              },
+            ],
+            edges: [
+              { from: 'analyst', to: 'planner' },
+              { from: 'planner', to: 'code' },
+              { from: 'code', to: 'impact' },
+              {
+                from: 'flow',
+                to: 'impact',
+                label: 'reuses its traces',
+                labelAt: [560, 166],
+                via: [[640, 174]],
+                dashed: true,
+              },
+            ],
+          },
+        },
+        {
+          heading: 'flow-analyst: how does this run today?',
+          body: [
+            'Why: when I wrote system documents with an AI, I kept sending back the same questions. Is this call synchronous? Where is the data stored? What happens when it fails? Who reads it later? “A calls B” answers none of them.',
+            'What it does: it starts from one entry point, such as a route, a job or a webhook, and follows the data step by step. Every step has to answer the same eight questions, and every arrow has to name its mechanism: an HTTP call, a queue, a table used as a queue, a cron job.',
+          ],
+          points: [
+            'It calls known problems by their names, such as race condition, dual write or eventual consistency, and points at the code that causes them.',
+            'It describes and never proposes a fix, so the document stays a picture of what is there.',
+          ],
+          pre: `/flow-analyst how an order is created from the API
+→ .analysis/traces/<name>.md   diagrams, steps, failures, risks, evidence`,
+        },
+        {
+          heading: 'code-analyst: where do I start with this task?',
+          body: [
+            'Why: tasks often arrive as one vague sentence. An agent that starts coding from that guesses, misses a caller in another folder, or asks ten questions the code could have answered.',
+            'What it does: it traces the part of the system the task touches, then writes a report with the current flow, the options and the one it recommends. It asks me only when the code cannot answer and the answer matters to the solution.',
+          ],
+          points: [
+            'Three depths: a small fix gets a quick read, while money, permissions or data migrations get a full trace and an independent review.',
+            'The reading is done by a subagent, code-recon. It is told the goal but not the solution being considered, so it does not look only for what supports it.',
+            'Flows it has read are saved as cards, and a script checks them against the current code before they are used again.',
+          ],
+          pre: `/code-analyst let customers use two coupons on one order
+→ .analysis/<task>/04-report.md   current flow, options, solution, assumptions`,
+        },
+        {
+          heading: 'code-planner: how do I ship it in pieces?',
+          body: [
+            'Why: a good analysis can still turn into one huge pull request, or a plan full of lines like “handle edge cases”. I also want to give each phase to a new session that has read neither the report nor the code.',
+            'What it does: it turns the report into 3 to 7 phases. Each one can be merged and deployed alone, and has its files, interfaces, tests, check commands and rollback. It stops for my approval at the outline, because an outline is much cheaper to change than a full plan.',
+          ],
+          pre: `/code-planner <task>        outline, then the detailed phases
+/code-planner next <task>   a brief of the next phase, ready to hand over`,
+        },
+        {
+          heading: 'impact-analyst: what could this change break?',
+          body: [
+            'Why: a review of the diff looks at the lines that changed. The expensive bugs are often in what did not change: a row saved in the old format, a job still in the queue, an app version already installed, another repo reading a renamed field.',
+            'What it does: it starts from a pull request, a branch or uncommitted work and follows each changed behaviour to whatever depends on it, including neighbouring repos.',
+          ],
+          points: [
+            'A finding needs a path through the code that ends in a wrong result. If the code already prevents it, it is dropped.',
+            'The document must list what was not checked, so that “no problem found” is not read as “safe”.',
+          ],
+          pre: `/impact-analyst 812
+→ .analysis/impacts/<name>.md   blocks the merge, needs checking, not checked`,
+        },
+        {
+          heading: 'draw-mermaid: why is this diagram so tangled?',
+          body: [
+            'Why: on GitHub a diagram is only its Mermaid code, and larger ones often come out with links crossing everywhere. Moving boxes by hand is not possible there.',
+            'What it does: the layout depends partly on the order of the lines, so a script tries different orders, counts the crossing links and keeps the best one. It refuses any order that changes what the diagram says.',
+            'I also build a Mermaid editor for the browser, where you can draw by dragging shapes. Today the two are separate tools with separate code; the plan is to connect them.',
+          ],
+          image: {
+            src: '/work/draw-mermaid.webp',
+            alt: 'The same diagram of users, groups and policies before and after. Before, the links between groups and users cross each other; after, none do.',
+            width: 1440,
+            height: 866,
+            caption:
+              'One diagram before and after the script. Only the order of the lines changed.',
+          },
+          links: [
+            {
+              label: 'Open the Mermaid editor',
+              href: 'https://experiment.peter-present.xyz/mermaid',
+            },
+          ],
+        },
+        {
+          heading: 'translate-vi: who is speaking to whom?',
+          body: [
+            'Why: Vietnamese has no neutral “I” and “you”. The words depend on who is speaking to whom, and once a book is half translated they are hard to change.',
+            'What it does: it translates stories and books from English. It first writes a guide to the characters, how they address each other and the terms, and waits for my approval. Then it translates piece by piece, with a script that checks for missing passages and a separate agent that edits.',
+          ],
+        },
+        {
+          heading: 'The agents that check the work',
+          body: [
+            'Why: whoever writes a document does not see its gaps, and that is true of a model too. Reports, plans, traces, impact documents and translations each have their own reviewer, a subagent that starts with a fresh context. It runs when the work is new or risky, not on every small task.',
+            'Some things should not be left to a model at all. A script opens every cited file and looks for the quoted lines near the cited position. If the code has only moved, it finds the new place; if the quote is nowhere in the file, the check fails.',
+          ],
+          code: {
+            caption: 'grounding-check/scripts/verify_citations.py (excerpt)',
+            href: `${GH}/my-agent/blob/main/.claude/skills/grounding-check/scripts/verify_citations.py`,
+            code: `if end <= len(content) and matches_at(start - 1 - slack, end + slack):
+    return "ok"
+candidates = [k + 1 for k, w in enumerate(normed)
+              if w and wanted[0] in w and matches_at(k, k + span + 1 + slack)]
+if len(candidates) == 1:
+    return ("moved", candidates[0], candidates[0] + span)
+return "missing"`,
+          },
+        },
+      ],
+      tradeOffs: [
+        {
+          decision: 'Several narrow skills instead of one that does everything',
+          why: 'Tracing a flow, choosing an approach and judging a change need different rules, and different moments to stop and ask.',
+          gain: 'Each one can be used and improved on its own',
+          cost: 'I have to know which one to call, and a large task goes through several',
+        },
+        {
+          decision: 'It learns from mistakes, but never edits itself',
+          why: 'When I correct code-analyst, code-planner or translate-vi, it writes a short note. A mistake that keeps coming back becomes a proposed change to the skill.',
+          gain: 'The same mistake is fixed once for every repo, and I approve each new rule',
+          cost: 'Improving it takes my time, not only the agent’s',
+        },
+      ],
+      status: {
+        heading: 'Status',
+        body: [
+          'Open source under the MIT licence, and made for Claude Code. The skills write their results in Vietnamese.',
+          'There is no evaluation suite yet, so I cannot put a number on how much better the results are. The script proves that a quote exists, not that the conclusion drawn from it is right.',
+        ],
+      },
+    },
   },
   {
     slug: 'ai-manager',
@@ -1029,7 +1538,8 @@ RETURNING id, kind, dedupe_key, attempt_count;`,
     role: 'Solo',
     stack: ['Electron', 'React', 'TypeScript', 'Vite', 'Vitest'],
     highlights: [
-      'View, rename, export and delete Claude Code conversations; Codex data is read-only.',
+      'Warns before Claude Code auto-deletes a conversation; keep, export or delete many at once.',
+      'Shows settings, agents, skills, hooks, MCP servers and permissions; Codex data is read-only.',
       'No network requests; deletes go to the Trash and secrets are masked.',
     ],
     links: [{ label: 'Source', href: `${GH}/ai-manager` }],
@@ -1274,7 +1784,6 @@ while (heap.size > 0) {
     // Home card only, no case study yet. Every claim below comes from the repo's README and package.json.
     slug: 'cloud-bay',
     title: 'Vịnh Mây (Cloud Bay)',
-    ogTitle: 'Vinh May (Cloud Bay)',
     tagline:
       'A browser game about building a small seaside town: click to stack houses, and roofs, doors, bridges and supports arrange themselves.',
     year: '2026',
@@ -1282,7 +1791,8 @@ while (heap.size > 0) {
     stack: ['TypeScript', 'Three.js', 'WebGL 2', 'Vite', 'Web Audio'],
     highlights: [
       'Inspired by Townscaper, on the same kind of organic, curving grid.',
-      'A full day every ten minutes, changing weather, and sound made in code.',
+      'A full day every ten minutes, with rainbows, storms, northern lights and a train you can ride.',
+      'The soundscape is made in code, and one link carries the whole town.',
     ],
     links: [
       { label: 'Play', href: 'https://cloudbay.peter-present.xyz/' },
@@ -1493,6 +2003,8 @@ export const skills: { group: string; items: string[] }[] = [
   },
 ];
 
-export const caseStudies = projects.filter(
-  (p): p is Project & { caseStudy: NonNullable<Project['caseStudy']> } => !!p.caseStudy
-);
+type CaseStudyProject = Project & { caseStudy: NonNullable<Project['caseStudy']> };
+
+export const hasCaseStudy = (p: Project): p is CaseStudyProject => !!p.caseStudy;
+
+export const caseStudies = projects.filter(hasCaseStudy);

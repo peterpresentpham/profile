@@ -23,7 +23,9 @@ export const metadata: Metadata = {
   keywords,
   applicationName: siteName,
   authors: [{ name: 'Peter Present', url }],
-  alternates: { canonical: url },
+  alternates: { canonical: url, types: { 'text/markdown': '/llms.txt' } },
+  // let search results show the whole description and the large social image
+  robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   icons,
   openGraph: {
     type: 'website',

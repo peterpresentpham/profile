@@ -1,17 +1,20 @@
 import { IMAGES } from './images';
 
 export const siteMetadata = {
-  title: 'Peter Present — Software Engineer',
+  // the real name with and without accents: people search for both
+  title: 'Phạm Hồng Phúc (Peter Present) — Software Engineer',
   description:
-    'Peter Present is a full-stack software engineer. Case studies: a mentor platform on Postgres, private wallet recovery with zero-knowledge proofs, procedural worlds.',
+    'Phạm Hồng Phúc (Pham Hong Phuc, Peter Present), full-stack software engineer. Case studies: a mentor platform on Postgres, zero-knowledge wallet recovery, procedural worlds.',
   url: 'https://peter-present.xyz/',
   // the same address without the trailing slash, which is how Next.js writes the canonical and og:url tags
   origin: 'https://peter-present.xyz',
   siteName: 'Peter Present',
   // bump when the content changes in a way worth telling crawlers about (used as the sitemap's lastModified)
-  updated: '2026-12-21',
+  updated: '2026-12-30',
   twitterHandle: '@PhamHon08928762',
   keywords: [
+    'Phạm Hồng Phúc',
+    'Pham Hong Phuc',
     'software engineer',
     'full stack',
     'TypeScript',
@@ -30,10 +33,10 @@ export const siteMetadata = {
   },
   // social image of the portfolio pages, drawn by app/og/[slug]/route.tsx; \`image\` below stays the room's
   portfolioImage: {
-    url: '/og/home',
+    url: '/og/home?v=2', // bump when the picture changes: social sites cache it by address
     width: 1200,
     height: 630,
-    alt: 'Peter Present, software engineer: selected work and case studies',
+    alt: 'Phạm Hồng Phúc, software engineer, next to a colourful seaside town and a fantasy map from the projects',
   },
   image: {
     url: IMAGES.og,

@@ -1,5 +1,5 @@
 // The portfolio as Markdown, for AI agents: /llms.txt is the index (https://llmstxt.org), /llms-full.txt has
-// everything. Both are built from src/content/portfolio.ts, so there is no second copy of the text to keep up to date.
+// everything, and /work/<slug>/llms.txt one case study. All are built from src/content/portfolio.ts, so there is no second copy of the text to keep up to date.
 import { siteMetadata } from 'src/configs/siteMetadata';
 import {
   caseStudies,
@@ -27,13 +27,14 @@ const header = () =>
   blocks(
     `# ${profile.name}`,
     `> ${profile.role}. ${profile.status}`,
-    `Also goes by ${profile.nickname}.`,
+    `Also goes by ${profile.nickname}. Without accents: Pham Hong Phuc.`,
     profile.intro.join('\n\n'),
     '## Contact',
     bullets([
       `Email: ${profile.email}`,
       `GitHub: ${profile.links.github}`,
       `LinkedIn: ${profile.links.linkedin}`,
+      link('This site in Vietnamese', '/vi'),
     ])
   );
 
@@ -60,7 +61,12 @@ export function llmsIndex() {
       ),
       lists(),
       '## Full text',
-      bullets([`${link('llms-full.txt', '/llms-full.txt')}: every case study in one file`])
+      bullets([
+        `${link('llms-full.txt', '/llms-full.txt')}: every case study in one file`,
+        ...caseStudies.map(
+          (p) => `${link(p.title, `/work/${p.slug}/llms.txt`)}: this case study only`
+        ),
+      ])
     ) + '\n'
   );
 }
@@ -73,6 +79,8 @@ const section = (s: Section) =>
     s.flow &&
       s.flow.map((f, i) => `${i + 1}. ${f.title}${f.detail ? `: ${f.detail}` : ''}`).join('\n'),
     s.points && bullets(s.points),
+    s.image && `Image: ${s.image.alt}`,
+    s.links && bullets(s.links.map((l) => link(l.label, l.href))),
     s.pre && `\`\`\`\n${s.pre}\n\`\`\``,
     s.code && `${s.code.caption}\n\n\`\`\`\n${s.code.code}\n\`\`\``
   );
@@ -101,6 +109,13 @@ function project(p: Project) {
         cs.tradeOffs.map((t) => `${t.decision}. Why: ${t.why} Gain: ${t.gain}. Cost: ${t.cost}.`)
       ),
     cs && section(cs.status)
+  );
+}
+
+/** One case study on its own, with who wrote it. */
+export function llmsCaseStudy(p: Project) {
+  return (
+    blocks(`# ${p.title}`, `By ${link(profile.name, '/')}. ${profile.role}.`, project(p)) + '\n'
   );
 }
 

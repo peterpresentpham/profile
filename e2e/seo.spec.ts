@@ -25,6 +25,19 @@ test('JSON-LD is valid and describes the site and the person', async ({ page }) 
   expect(types).toEqual(expect.arrayContaining(['WebSite', 'Person']));
 });
 
+test('a case study carries JSON-LD and links to its Markdown version', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/work/decipher');
+  const raw = await page.locator('script[type="application/ld+json"]').first().textContent();
+  const types = JSON.parse(raw!)['@graph'].map((n: { '@type': string }) => n['@type']);
+  expect(types).toEqual(['TechArticle', 'BreadcrumbList']);
+  const md = await page.locator('link[type="text/markdown"]').getAttribute('href');
+  expect(md).toBe(`${ORIGIN}/work/decipher/llms.txt`);
+  expect((await request.get(new URL(md!).pathname)).ok()).toBe(true);
+});
+
 test('crawlers get real text without running scripts', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();

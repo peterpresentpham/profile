@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { LANGS, localPath, type Lang } from 'src/configs/lang';
 import {
   profile,
   type Code,
@@ -10,6 +11,7 @@ import {
   type Metric,
   type Section,
 } from 'src/content/portfolio';
+import { ui } from 'src/content/ui';
 
 const isExternal = (href: string) => /^(https?:|mailto:)/.test(href);
 
@@ -19,12 +21,14 @@ export function A({
   children,
   className,
   arrow = true,
+  lang = 'en',
 }: {
   href: string;
   children: ReactNode;
   className?: string;
   /** Show the ↗ after an external link; turn off when the caller places it itself. */
   arrow?: boolean;
+  lang?: Lang;
 }) {
   if (!isExternal(href))
     return (
@@ -41,7 +45,7 @@ export function A({
     >
       {children}
       {newTab && arrow && <span aria-hidden="true"> ↗</span>}
-      {newTab && <span className="sr-only"> (opens in a new tab)</span>}
+      {newTab && <span className="sr-only"> {ui(lang).newTab}</span>}
     </a>
   );
 }
@@ -57,9 +61,9 @@ export function SectionHeading({ id, children }: { id?: string; children: ReactN
   );
 }
 
-export function Tags({ items }: { items: string[] }) {
+export function Tags({ items, lang = 'en' }: { items: string[]; lang?: Lang }) {
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Technologies">
+    <ul className="flex flex-wrap gap-1.5" aria-label={ui(lang).technologies}>
       {items.map((t) => (
         <li
           key={t}
@@ -72,43 +76,74 @@ export function Tags({ items }: { items: string[] }) {
   );
 }
 
-const NAV = [
-  { href: '/#work', label: 'Work' },
-  { href: '/#writing', label: 'Writing' },
-  { href: '/#skills', label: 'Skills' },
-  { href: '/#contact', label: 'Contact' },
-];
+const NAV = ['work', 'writing', 'skills', 'contact'] as const;
+
+const LANG_NAMES: Record<Lang, string> = { en: 'English', vi: 'Tiếng Việt' };
+
+/** Links to this page in the other languages. */
+function LangSwitch({ lang, path }: { lang: Lang; path: string }) {
+  return LANGS.filter((l) => l !== lang).map((l) => (
+    <Link
+      key={l}
+      href={localPath(l, path)}
+      hrefLang={l}
+      lang={l}
+      aria-label={LANG_NAMES[l]}
+      title={LANG_NAMES[l]}
+      className="text-pf-accent flex min-h-11 items-center font-mono text-sm hover:underline"
+    >
+      {l.toUpperCase()}
+    </Link>
+  ));
+}
 
 /** Page frame: header, the page's own <main>, footer. The `pf` class lets globals.css restyle the body. */
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({
+  children,
+  lang = 'en',
+  path = '/',
+}: {
+  children: ReactNode;
+  lang?: Lang;
+  /** The page's English address, for the link to the other language. */
+  path?: string;
+}) {
+  const t = ui(lang);
   return (
-    <div className="pf bg-pf-bg text-pf-text min-h-dvh font-sans antialiased">
+    // The root layout says lang="en" for the whole site, so a page in another language says so here.
+    <div lang={lang} className="pf bg-pf-bg text-pf-text min-h-dvh font-sans antialiased">
       <a
         href="#content"
         className="focus:bg-pf-accent focus:text-pf-bg sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:px-3 focus:py-2"
       >
-        Skip to content
+        {t.skip}
       </a>
       <header className="border-pf-line/60 bg-pf-bg/85 sticky top-0 z-40 border-b backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-6 py-1">
           <Link
-            href="/"
+            href={localPath(lang, '/')}
             className="text-pf-text hover:text-pf-accent inline-flex min-h-11 min-w-6 items-center font-mono text-sm"
           >
             <span className="text-pf-accent">~/</span>
             <span className="sr-only sm:not-sr-only">peter-present</span>
           </Link>
-          <nav aria-label="Main">
-            <ul className="text-pf-muted flex gap-4 font-mono text-sm sm:gap-6">
-              {NAV.map((n) => (
-                <li key={n.href}>
-                  <Link href={n.href} className="hover:text-pf-text flex min-h-11 items-center">
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="flex gap-3 sm:gap-6">
+            <nav aria-label={t.mainNav}>
+              <ul className="text-pf-muted flex gap-3 font-mono text-sm sm:gap-6">
+                {NAV.map((id) => (
+                  <li key={id}>
+                    <Link
+                      href={localPath(lang, `/#${id}`)}
+                      className="hover:text-pf-text flex min-h-11 items-center"
+                    >
+                      {t.nav[id]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <LangSwitch lang={lang} path={path} />
+          </div>
         </div>
       </header>
       <main id="content" className="relative mx-auto max-w-3xl px-6 pt-10 pb-24 sm:pt-12">
@@ -120,9 +155,9 @@ export function Shell({ children }: { children: ReactNode }) {
             © {new Date().getFullYear()} {profile.name}
           </p>
           <p>
-            Prefer something playful?{' '}
+            {t.playful}{' '}
             <Link href="/legacy" className="text-pf-accent hover:underline">
-              Step into the room →
+              {t.room}
             </Link>
           </p>
         </div>
@@ -135,7 +170,7 @@ export function Metrics({ items }: { items: Metric[] }) {
   return (
     <dl className="border-pf-line bg-pf-line grid grid-cols-2 gap-px overflow-hidden rounded-lg border sm:grid-cols-4">
       {items.map((m) => (
-        <div key={m.label} className="bg-pf-surface flex flex-col-reverse gap-1 p-4">
+        <div key={m.label} className="bg-pf-surface flex flex-col-reverse justify-end gap-1 p-4">
           <dt className="text-pf-muted text-xs leading-snug">{m.label}</dt>
           <dd className="text-pf-accent font-mono text-2xl">{m.value}</dd>
         </div>
@@ -186,14 +221,14 @@ export function Flow({ steps }: { steps: NonNullable<Section['flow']> }) {
   );
 }
 
-export function CodeBlock({ c }: { c: Code }) {
+export function CodeBlock({ c, lang = 'en' }: { c: Code; lang?: Lang }) {
   return (
     <figure className="border-pf-line overflow-hidden rounded-lg border">
       <figcaption className="border-pf-line bg-pf-surface text-pf-muted flex items-center justify-between gap-4 border-b px-4 py-2 font-mono text-xs">
         <span className="min-w-0 [overflow-wrap:anywhere] break-words">{c.caption}</span>
         {c.href && (
-          <A href={c.href} className="text-pf-accent shrink-0 hover:underline">
-            View source
+          <A href={c.href} lang={lang} className="text-pf-accent shrink-0 hover:underline">
+            {ui(lang).viewSource}
           </A>
         )}
       </figcaption>

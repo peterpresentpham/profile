@@ -8,8 +8,10 @@ import { rY, valleyLayout } from '../src/views/shared/valley';
 import { siteMetadata } from '../src/configs/siteMetadata';
 import sitemap from '../app/sitemap';
 import robots from '../app/robots';
-import { llmsFull, llmsIndex } from '../src/views/portfolio/llms';
-import { profile, projects } from '../src/content/portfolio';
+import { llmsCaseStudy, llmsFull, llmsIndex } from '../src/views/portfolio/llms';
+import { portfolio, sourceTexts } from '../src/content/localize';
+import { caseStudies, profile, projects } from '../src/content/portfolio';
+import { sameInVietnamese, vi } from '../src/content/portfolio.vi';
 
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
 const everyDay = function* (from: number, to: number) {
@@ -223,6 +225,34 @@ describe('site metadata and crawler files', () => {
   });
 });
 
+describe('Vietnamese portfolio', () => {
+  const texts = sourceTexts();
+  it('translates every text, or says it stays the same', () => {
+    const same = new Set(sameInVietnamese);
+    assert.deepEqual(
+      texts.filter((t) => !(t in vi) && !same.has(t)),
+      []
+    );
+  });
+  it('has no translation of a text that is gone', () => {
+    const used = new Set(texts);
+    assert.deepEqual(
+      [...Object.keys(vi), ...sameInVietnamese].filter((t) => !used.has(t)),
+      []
+    );
+  });
+  it('keeps slugs, links and code', () => {
+    const facts = (lang: 'en' | 'vi') =>
+      portfolio(lang).projects.map((p) => [
+        p.slug,
+        p.links.map((l) => l.href),
+        p.stack,
+        p.caseStudy?.sections.map((c) => c.code?.code),
+      ]);
+    assert.deepEqual(facts('vi'), facts('en'));
+  });
+});
+
 describe('llms.txt', () => {
   it('names the person, how to reach them and every project', () => {
     for (const text of [llmsIndex(), llmsFull()]) {
@@ -230,6 +260,15 @@ describe('llms.txt', () => {
       assert.ok(text.includes(profile.email));
       for (const p of projects) assert.ok(text.includes(p.title), p.title);
       assert.ok(!text.includes('undefined'));
+    }
+  });
+  it('every case study has its own file, listed in the index', () => {
+    for (const p of caseStudies) {
+      const text = llmsCaseStudy(p);
+      assert.ok(text.startsWith(`# ${p.title}`));
+      assert.ok(text.includes(profile.name) && text.includes(p.caseStudy.summary));
+      assert.ok(!text.includes('undefined'));
+      assert.ok(llmsIndex().includes(`/work/${p.slug}/llms.txt`), p.slug);
     }
   });
   it('links are absolute', () => {
