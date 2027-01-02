@@ -59,7 +59,11 @@ Suggested, not decided yet:
   `ai-manager.webp` (2026-12-30) is the real app opened on a made-up profile; never use a real `~/.claude` for it.
   `my-agent.webp` (2026-12-30) shows steps 4 to 9 and the data diagram of a real flow-analyst report on `fantasy-world`
   (`.analysis/traces/world-overview.md`, not in git), with the paths shortened and the diagram turned top to bottom.
+  `decipher-forest.svg` (2027-01-01) is a line of the game's interface in its forest script, as bare outlines. The repo is
+  private: never publish the font, the character table or the code that builds the script.
 - **Recovery wallet numbers** come from chapter 5 of the thesis (`experiment-web`, `MasterThesisView/chapter5/code.ts`).
+  The screenshot is `documents/images/recovery.png` of `account-abstraction-app` (UI of 2027-01-01, Hardhat network), cropped.
+  The diagrams are drawn from its `documents/diagrams.md` and checked against `guardian.circom` and `ZKGuardian.sol`.
 - **Social images** are drawn by `app/og/[slug]/route.tsx` with the fonts and pictures in `assets/og/` (Inter, which has
   Vietnamese letters). The home one shows Cloud Bay at sunrise and Fantasy World in year 1000.
 

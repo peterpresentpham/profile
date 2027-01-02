@@ -10,7 +10,7 @@ export const siteMetadata = {
   origin: 'https://peter-present.xyz',
   siteName: 'Peter Present',
   // bump when the content changes in a way worth telling crawlers about (used as the sitemap's lastModified)
-  updated: '2026-12-30',
+  updated: '2027-01-01',
   twitterHandle: '@PhamHon08928762',
   keywords: [
     'Phạm Hồng Phúc',

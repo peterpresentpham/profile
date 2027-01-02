@@ -547,8 +547,8 @@ export const vi: Record<string, string> = {
     'App bắt đầu với không quyền nào và không bao giờ tự quét ổ đĩa. Bạn chọn thư mục, còn file nào nằm ngoài thì app phải hỏi riêng. Giao diện chạy trong sandbox và chỉ gửi id, không gửi đường dẫn. Tiến trình chính đổi id thành đường dẫn, và mọi thao tác với file trong thư mục đó đều qua một chốt kiểm tra.',
   'Path of a request. The sandboxed interface sends only an id. The main process finds the folder that belongs to it, and one path check decides whether the real path is inside an allowed folder. If so, the local files are read; a path outside, or a login file, is refused. Settings go through a step that masks secrets before they reach the interface.':
     'Đường đi của một yêu cầu. Giao diện chạy trong sandbox chỉ gửi id. Tiến trình chính tìm thư mục ứng với id đó, và một chốt kiểm tra quyết định đường dẫn thật có nằm trong thư mục được phép không. Nếu có, file trên máy được đọc; đường dẫn ở ngoài hoặc file đăng nhập thì bị từ chối. Cài đặt đi qua bước che thông tin bí mật trước khi tới giao diện.',
-  'Green: the one place that decides whether a file may be touched.':
-    'Màu xanh: nơi duy nhất quyết định một file có được chạm tới hay không.',
+  'Blue: the one place that decides whether a file may be touched.':
+    'Màu xanh dương: nơi duy nhất quyết định một file có được chạm tới hay không.',
   Interface: 'Giao diện',
   'sandboxed, no file access': 'sandbox, không đụng file',
   'Main process': 'Tiến trình chính',
@@ -620,13 +620,7 @@ export const vi: Record<string, string> = {
     'Công cụ cá nhân có mã nguồn công khai, dùng tiếng Việt và tiếng Anh. Mới chỉ thử trên macOS, và bản build chưa ký bằng chứng chỉ Apple Developer, nên phải tự build trên máy của mình.',
   'Two limits: masking works by patterns, so it cannot catch every secret. And the file formats belong to other tools, so an update there can break the app until it catches up.':
     'Hai giới hạn: việc che thông tin dựa vào mẫu, nên không thể bắt hết mọi bí mật. Và định dạng file là của công cụ khác, nên một bản cập nhật bên đó có thể làm app lỗi cho tới khi được sửa theo.',
-  'A guardian produces a zero-knowledge proof, which the wallet contract checks against stored hashes.':
-    'Người giám hộ tạo một bằng chứng không tiết lộ thông tin, contract của ví kiểm tra nó với các hash đã lưu.',
   Guardian: 'Người giám hộ',
-  'stays private': 'giữ kín danh tính',
-  '~2 s to prove': '~2 giây để tạo',
-  Wallet: 'Ví',
-  'stores hashes': 'chỉ lưu hash',
   'Wallet recovery with private guardians': 'Khôi phục ví với người giám hộ ẩn danh',
   'Master’s thesis: an ERC-4337 smart-contract wallet that guardians can recover without their identities ever appearing on-chain.':
     'Luận văn thạc sĩ: ví smart contract ERC-4337 mà người giám hộ có thể khôi phục, danh tính của họ không bao giờ xuất hiện on-chain.',
@@ -652,9 +646,6 @@ export const vi: Record<string, string> = {
   'EdDSA on BabyJubJub, over the new owner address': 'EdDSA trên BabyJubJub, ký địa chỉ chủ mới',
   Proof: 'Bằng chứng',
   'Circom circuit, generated with snarkjs': 'Mạch Circom, tạo bằng snarkjs',
-  'UserOperation to the EntryPoint': 'UserOperation tới EntryPoint',
-  'Wallet contract': 'Contract của ví',
-  'verifier checks the proof against stored hashes': 'kiểm tra bằng chứng với các hash đã lưu',
   'Threshold met': 'Đủ ngưỡng',
   'ownership change is unlocked': 'mở khoá việc đổi chủ',
   'The circuit': 'Mạch',
@@ -866,6 +857,63 @@ export const vi: Record<string, string> = {
   'Graph algorithms': 'Thuật toán đồ thị',
   'Procedural generation': 'Sinh nội dung bằng thuật toán',
   'Computational geometry': 'Hình học tính toán',
+  'The recovery page of the wallet. A new owner is proposed, and a ring shows 0 of 2 approvals while three guardians are waiting. Below are the guardians, shown only as hashes, and the rules.':
+    'Trang khôi phục của ví. Một chủ mới đang được đề xuất, vòng tròn cho thấy 0 trên 2 lượt duyệt trong khi ba người giám hộ đang chờ. Bên dưới là danh sách người giám hộ, chỉ hiện dưới dạng hash, và các quy tắc.',
+  'The wallet on a local test network: two of the three guardians must approve the new owner.':
+    'Ví chạy trên mạng thử ở máy: cần hai trong ba người giám hộ duyệt chủ mới.',
+  'How the parts fit': 'Các phần ghép với nhau',
+  'The owner and the guardians take different paths. The owner signs a UserOperation, and a bundler pays the gas and sends it to the EntryPoint. A guardian makes the proof in the browser and sends it straight to the recovery contract. The app can use a hosted bundler, or my own on a local network.':
+    'Chủ ví và người giám hộ đi hai đường khác nhau. Chủ ví ký một UserOperation, rồi bundler trả gas và gửi nó tới EntryPoint. Người giám hộ tạo bằng chứng ngay trong trình duyệt và gửi thẳng tới contract khôi phục. App dùng được bundler có sẵn trên mạng, hoặc bundler của tôi trên mạng ở máy.',
+  'Architecture diagram. In the browser, the owner uses the wallet page, which signs an operation and hands it to a bundler. The bundler sends it to the EntryPoint on-chain, which creates the account through a factory the first time and then calls it. A guardian uses the guardian page, which makes a proof and sends it to the recovery contract. That contract gives the account its new owner.':
+    'Sơ đồ kiến trúc. Trong trình duyệt, chủ ví dùng trang ví, trang này ký một thao tác và đưa cho bundler. Bundler gửi nó tới EntryPoint trên chuỗi; lần đầu EntryPoint tạo tài khoản qua factory, sau đó gọi tài khoản. Người giám hộ dùng trang giám hộ, trang này tạo bằng chứng và gửi tới contract khôi phục. Contract đó đặt chủ mới cho tài khoản.',
+  'Amber: the smart account. It stays the same when its owner changes.':
+    'Màu cam: tài khoản thông minh. Nó giữ nguyên khi đổi chủ.',
+  'in the browser': 'trong trình duyệt',
+  'on-chain': 'trên chuỗi',
+  Owner: 'Chủ ví',
+  'Wallet page': 'Trang ví',
+  'signs the operation': 'ký thao tác',
+  'pays the gas': 'trả gas',
+  'first use': 'lần đầu',
+  Account: 'Tài khoản',
+  'holds the funds': 'giữ tiền',
+  'Guardian page': 'Trang giám hộ',
+  'makes the proof': 'tạo bằng chứng',
+  'Recovery contract': 'Contract khôi phục',
+  'key hashes, threshold': 'hash khoá, ngưỡng',
+  proof: 'bằng chứng',
+  'All the diagrams': 'Tất cả sơ đồ',
+  'The guardian circuit. Three private inputs: the public key, the signature and the signed message. The key is hashed with Poseidon, the signature is checked against the key and the message, and the message is split in two. Three values come out in public: the key hash, the recovery counter and the new owner.':
+    'Mạch của người giám hộ. Ba đầu vào riêng tư: khoá công khai, chữ ký và thông điệp đã ký. Khoá được băm bằng Poseidon, chữ ký được kiểm tra với khoá và thông điệp, còn thông điệp được tách làm hai. Ba giá trị đi ra công khai: hash của khoá, số đếm khôi phục và chủ mới.',
+  'Amber: all the contract ever sees of a guardian’s key.':
+    'Màu cam: tất cả những gì contract thấy được về khoá của người giám hộ.',
+  'private inputs': 'đầu vào riêng tư',
+  'public outputs': 'đầu ra công khai',
+  'Public key': 'Khoá công khai',
+  Signature: 'Chữ ký',
+  Message: 'Thông điệp',
+  'counter + new owner': 'số đếm + chủ mới',
+  'Signature check': 'Kiểm chữ ký',
+  'must be valid': 'phải hợp lệ',
+  Split: 'Tách',
+  '8 bytes + 24 bytes': '8 byte + 24 byte',
+  'Key hash': 'Hash của khoá',
+  'Recovery counter': 'Số đếm khôi phục',
+  'New owner': 'Chủ mới',
+  'What the contract checks': 'Contract kiểm tra những gì',
+  'A valid proof alone is not enough. The contract first compares the public values with its own state, and runs the expensive check, the proof itself, last. The counter goes up after every recovery, so an old proof cannot be used for the next one.':
+    'Chỉ có bằng chứng hợp lệ thì chưa đủ. Contract so các giá trị công khai với trạng thái của nó trước, rồi mới chạy bước tốn kém nhất là kiểm tra chính bằng chứng. Số đếm tăng sau mỗi lần khôi phục, nên bằng chứng cũ không dùng lại được cho lần sau.',
+  'Values match': 'Giá trị khớp',
+  'a listed key hash, the current counter, the proposed owner':
+    'hash khoá có trong danh sách, số đếm hiện tại, chủ được đề xuất',
+  'Still needed': 'Còn cần',
+  'the threshold is not reached yet': 'chưa đủ ngưỡng',
+  'First approval': 'Duyệt lần đầu',
+  'this guardian has not approved before': 'người giám hộ này chưa duyệt',
+  'Proof valid': 'Bằng chứng hợp lệ',
+  'Groth16 verifier, then the approval is recorded': 'bộ kiểm Groth16, rồi ghi nhận lượt duyệt',
+  'checks the proof against the stored hashes': 'kiểm tra bằng chứng với các hash đã lưu',
+  'A sentence in an invented script.': 'Một câu bằng chữ viết tự tạo.',
 };
 
 /** Names and terms that stay the same in Vietnamese. */
@@ -891,7 +939,6 @@ export const sameInVietnamese = [
   'AI Manager',
   'Claude Code · Codex',
   'id',
-  'zk-SNARK',
   'Bundler',
   'Fantasy World',
   'Decipher',
@@ -926,4 +973,9 @@ export const sameInVietnamese = [
   'Vitest',
   'zk-SNARKs',
   'ERC-4337',
+  'EntryPoint',
+  'Factory',
+  'EdDSA',
+  'Poseidon',
+  'hash',
 ];

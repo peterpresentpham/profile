@@ -225,7 +225,7 @@ export function CodeBlock({ c, lang = 'en' }: { c: Code; lang?: Lang }) {
   return (
     <figure className="border-pf-line overflow-hidden rounded-lg border">
       <figcaption className="border-pf-line bg-pf-surface text-pf-muted flex items-center justify-between gap-4 border-b px-4 py-2 font-mono text-xs">
-        <span className="min-w-0 [overflow-wrap:anywhere] break-words">{c.caption}</span>
+        <span className="min-w-0 wrap-anywhere">{c.caption}</span>
         {c.href && (
           <A href={c.href} lang={lang} className="text-pf-accent shrink-0 hover:underline">
             {ui(lang).viewSource}
@@ -363,7 +363,7 @@ export function Diagram({ d, cover }: { d: DiagramData; cover?: boolean }) {
           viewBox={`0 0 ${d.width} ${d.height}`}
           role="img"
           aria-label={d.alt}
-          className={cover ? 'h-auto w-full font-sans' : 'h-auto w-full min-w-[620px] font-sans'}
+          className={cover ? 'h-auto w-full font-sans' : 'h-auto w-full min-w-155 font-sans'}
         >
           <defs>
             <marker

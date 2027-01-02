@@ -3,10 +3,10 @@ import { localPath, type Lang } from 'src/configs/lang';
 import { portfolio } from 'src/content/localize';
 import type { Project } from 'src/content/portfolio';
 import { ui } from 'src/content/ui';
+import { A, Diagram, Picture, SectionHeading, Shell, Tags } from './parts';
 import styles from './ProjectCard.module.css';
 import ProjectCardList from './ProjectCardList';
 import { accentStyle } from './theme';
-import { A, Diagram, Picture, SectionHeading, Shell, Tags } from './parts';
 
 function ProjectCard({ p, n, wide, lang }: { p: Project; n: number; wide?: boolean; lang: Lang }) {
   const caseStudy = p.caseStudy ? localPath(lang, `/work/${p.slug}`) : null;
@@ -19,7 +19,7 @@ function ProjectCard({ p, n, wide, lang }: { p: Project; n: number; wide?: boole
       {p.image && (
         <Picture
           img={p.image}
-          className="border-pf-line aspect-[16/7] w-full border-b object-cover object-top"
+          className="border-pf-line aspect-16/7 w-full border-b object-cover object-top"
         />
       )}
       <div className={`flex grow flex-col ${wide ? 'p-6' : 'p-5'}`}>
